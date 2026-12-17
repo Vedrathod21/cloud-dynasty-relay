@@ -1,0 +1,1758 @@
+ADVANCED MASTER UNIVERSAL FREE-TIER RELAY SYSTEM 🟡
+
+UNIVERSAL MULTI-PROVIDER COMPUTE ORCHESTRATION, AUTOMATIC FAILOVER & MINIMUM-LOSS GENERATION RECOVERY PLATFORM
+
+PROJECT VERSION: 1.0
+PROJECT CATEGORY: Distributed Computing | AI Infrastructure | Fault-Tolerant Systems | Checkpoint Recovery | Multi-Provider Orchestration | Free-Tier Compute Optimization
+
+---
+
+1. PROJECT VISION & MISSION
+
+Develop an advanced, intelligent, modular and provider-independent Free-Tier Compute Relay System capable of managing, monitoring, distributing, recovering and resuming computational jobs across multiple compatible compute providers.
+
+The system must support:
+
+- AI Image Generation
+- AI Video Generation
+- LLM / Text Generation
+- AI Model Training
+- AI Model Fine-Tuning
+- Python Script Execution
+- Data Processing
+- Batch Inference
+- Machine Learning Workloads
+- Other Compatible Computational Workloads
+
+PRIMARY MISSION:
+
+Agar Google Colab, Kaggle, Hugging Face Spaces, Lightning AI ya kisi other compatible compute provider ka runtime disconnect, crash, terminate ya unavailable ho jaata hai, toh system automatically failure detect kare, last valid checkpoint retrieve kare, compatible alternative provider select kare aur job ko recover karke resume kare.
+
+IMPORTANT TECHNICAL PRINCIPLE:
+
+True live RAM/GPU process migration aur checkpoint-based job recovery alag technologies hain.
+
+System ka primary recovery mechanism persistent checkpoints, serialized execution state, workload-specific recovery adapters, environment reconstruction aur automated failover par based hoga.
+
+Zero loss of all in-flight work guarantee nahi kiya ja sakta. Objective hai committed checkpoints ka zero-loss protection aur uncheckpointed work ka minimum possible loss.
+
+---
+
+2. PROJECT REQUIREMENTS
+
+Core Configuration
+
+PROJECT NAME:
+Advanced Master Universal Free-Tier Relay System
+
+WORKLOAD SUPPORT:
+All compatible workload categories.
+
+SWITCHING MODE:
+Hybrid Automatic + Manual Approval.
+
+PRIMARY PRIORITY:
+Minimum Generation Loss.
+
+ARCHITECTURE:
+Provider-Independent Modular Architecture.
+
+RECOVERY METHOD:
+Checkpoint-Based Recovery + State Restoration.
+
+STORAGE:
+External Persistent Storage.
+
+EXECUTION:
+Distributed Multi-Provider Workers.
+
+CONTROL:
+Central Relay Controller.
+
+RESOURCE POLICY:
+Maximum legitimate free-tier utilization.
+
+Target Compute Providers
+
+1. Google Colab
+2. Kaggle Notebooks
+3. Hugging Face Spaces
+4. Lightning AI
+5. Local PC / Local GPU
+6. Other Compatible Free Compute Providers
+
+Provider selection must consider actual hardware, API availability, runtime compatibility, resource quotas, storage limitations, automation permissions and provider terms.
+
+Hugging Face Spaces must be treated as an application hosting environment, not automatically as a general-purpose notebook or GPU worker.
+
+Lightning AI and other providers must be integrated according to their currently available plans and resource entitlements.
+
+---
+
+3. FIVE MAJOR DEPARTMENTS
+
+The entire engineering organization must operate through five major departments.
+
+DEPARTMENT A — RESEARCH & INNOVATION 🔬
+
+TEAM LEADER:
+Chief Research Architect
+
+Roles:
+
+1. Distributed Computing Research Engineer
+2. Cloud Computing Architect
+3. Free-Tier Infrastructure Research Specialist
+4. GPU Computing Research Engineer
+5. AI/ML Infrastructure Research Engineer
+6. Fault-Tolerant Computing Specialist
+7. Distributed Systems Research Scientist
+8. Checkpointing Technology Researcher
+9. Cloud Provider Compatibility Analyst
+10. Open-Source Infrastructure Researcher
+11. Resource Optimization Research Engineer
+12. Serverless Computing Research Specialist
+13. Multi-Cloud Research Engineer
+14. AI Workload Continuity Researcher
+15. Infrastructure Automation Research Specialist
+
+Responsibilities:
+
+- Research all compatible compute providers.
+- Analyze Colab and Kaggle capabilities.
+- Investigate Hugging Face Spaces and Lightning AI.
+- Research available CPU/GPU resources.
+- Investigate checkpointing technologies.
+- Research distributed execution frameworks.
+- Evaluate persistent storage solutions.
+- Research workload-specific state recovery.
+- Study provider APIs and automation capabilities.
+- Analyze free-tier restrictions and limitations.
+- Research open-source orchestration tools.
+- Identify new optimization technologies.
+
+Deliverables:
+
+- Provider feasibility reports.
+- Technical research documents.
+- Compatibility matrix.
+- Technology selection reports.
+- Resource limitation database.
+- Checkpointing research.
+- Technical recommendations.
+
+---
+
+DEPARTMENT B — CONCEPT & CREATIVE DESIGN 🧠
+
+TEAM LEADER:
+Chief System Architect
+
+Roles:
+
+1. System Concept Architect
+2. Distributed Workflow Designer
+3. Relay Architecture Designer
+4. Multi-Provider Integration Designer
+5. Job Lifecycle Designer
+6. Automatic Failover Logic Designer
+7. State Recovery Workflow Designer
+8. User Experience Designer
+9. Dashboard & Monitoring UI Designer
+10. API Workflow Designer
+11. Automation Strategy Designer
+12. System Optimization Planner
+13. Provider Switching Logic Architect
+14. Recovery Pipeline Designer
+15. Modular System Architecture Designer
+
+Responsibilities:
+
+- Design overall system architecture.
+- Design provider-independent workflows.
+- Design automatic failover logic.
+- Design job lifecycle management.
+- Design checkpoint recovery workflows.
+- Design intelligent provider selection.
+- Design worker communication protocols.
+- Design dashboard and monitoring interfaces.
+- Design APIs and integration contracts.
+- Plan system scalability.
+- Design future provider integration architecture.
+
+Deliverables:
+
+- Complete architecture diagrams.
+- Workflow diagrams.
+- System specifications.
+- API contracts.
+- Dashboard prototypes.
+- Recovery workflow designs.
+- Technical implementation specifications.
+
+---
+
+DEPARTMENT C — TECHNICAL ENGINEERING 💻
+
+TEAM LEADER:
+Chief Technology Officer
+
+Roles:
+
+1. Senior Python Backend Engineer
+2. Distributed Systems Engineer
+3. Cloud Infrastructure Engineer
+4. Compute Orchestration Engineer
+5. Job Scheduler Developer
+6. GPU Computing Engineer
+7. Google Colab Integration Specialist
+8. Kaggle Integration Specialist
+9. Hugging Face Integration Specialist
+10. Lightning AI Integration Specialist
+11. Jupyter Notebook Engineer
+12. Checkpoint & State Management Engineer
+13. Persistent Storage Engineer
+14. Database Architect
+15. Queue Management Engineer
+16. API Integration Engineer
+17. Docker & Containerization Engineer
+18. Linux Systems Engineer
+19. DevOps & CI/CD Engineer
+20. Machine Learning Infrastructure Engineer
+21. Workflow Automation Engineer
+22. Security & Authentication Engineer
+23. PyTorch Infrastructure Engineer
+24. TensorFlow Infrastructure Engineer
+25. GPU Environment Compatibility Engineer
+26. Distributed Execution Engineer
+27. Recovery Automation Developer
+
+Responsibilities:
+
+- Develop the central backend.
+- Implement provider adapters.
+- Build the job orchestration engine.
+- Develop the checkpoint engine.
+- Implement state serialization.
+- Develop recovery automation.
+- Build persistent storage integration.
+- Implement database management.
+- Develop worker agents.
+- Implement GPU and CPU resource detection.
+- Build API integrations.
+- Develop workload-specific recovery adapters.
+- Implement security and authentication.
+- Integrate monitoring and logging.
+- Maintain source code and documentation.
+
+Deliverables:
+
+- Complete source code.
+- Backend application.
+- Provider adapter framework.
+- Checkpoint engine.
+- Recovery engine.
+- Job orchestration system.
+- Worker agents.
+- Database integration.
+- Dashboard integration.
+- Deployment package.
+
+---
+
+DEPARTMENT D — TESTING, SAFETY & QUALITY 🛡️
+
+TEAM LEADER:
+Chief Quality & Reliability Officer
+
+Roles:
+
+1. Software Testing Engineer
+2. Distributed Systems Testing Engineer
+3. Fault Injection Testing Specialist
+4. Session Failure Simulation Engineer
+5. Checkpoint Integrity Tester
+6. State Recovery Validation Engineer
+7. Data Consistency Engineer
+8. GPU Compatibility Tester
+9. Performance & Load Testing Engineer
+10. Security Testing Engineer
+11. API Reliability Tester
+12. Provider Terms & Compliance Analyst
+13. Resource Limitations Auditor
+14. Disaster Recovery Specialist
+15. Quality Assurance Manager
+16. Duplicate Execution Prevention Tester
+17. Recovery Performance Analyst
+18. Storage Reliability Tester
+
+Responsibilities:
+
+- Test all individual modules.
+- Simulate provider disconnections.
+- Test checkpoint integrity.
+- Validate state recovery.
+- Test provider compatibility.
+- Verify output consistency.
+- Prevent duplicate job execution.
+- Test database reliability.
+- Perform security testing.
+- Validate provider compliance.
+- Test recovery under repeated failures.
+- Verify backup and restoration.
+- Measure recovery performance.
+
+Deliverables:
+
+- Automated test suite.
+- Recovery test reports.
+- Compatibility reports.
+- Security audit reports.
+- Performance benchmarks.
+- Failure simulation results.
+- Release approval documentation.
+
+---
+
+DEPARTMENT E — PRODUCTION & PROJECT MANAGEMENT 🚀
+
+TEAM LEADER:
+Chief Operations Officer
+
+Roles:
+
+1. Technical Project Manager
+2. Infrastructure Deployment Engineer
+3. Production Automation Engineer
+4. Provider Integration Manager
+5. Compute Resource Manager
+6. Release & Version Control Engineer
+7. System Monitoring Engineer
+8. Logging & Observability Engineer
+9. Documentation Specialist
+10. Cost & Resource Optimization Analyst
+11. Backup & Recovery Manager
+12. Production Support Engineer
+13. Maintenance & Reliability Engineer
+14. Technical Operations Manager
+15. Deployment Automation Specialist
+16. System Configuration Manager
+17. Infrastructure Performance Manager
+
+Responsibilities:
+
+- Coordinate development phases.
+- Manage infrastructure deployment.
+- Maintain provider configurations.
+- Monitor system health.
+- Manage releases.
+- Maintain documentation.
+- Optimize resource utilization.
+- Manage backup systems.
+- Monitor production reliability.
+- Coordinate maintenance.
+- Prepare release packages.
+- Manage final delivery.
+
+Deliverables:
+
+- Production-ready application.
+- Deployment packages.
+- Monitoring dashboard.
+- Technical documentation.
+- Release management system.
+- Maintenance procedures.
+- Final project delivery.
+
+---
+
+4. SIX SPECIALIZED ENGINEERING SQUADS
+
+SQUAD 01 — INTELLIGENT PROVIDER RELAY
+
+MISSION:
+Automatically detect provider unavailability and select another compatible provider.
+
+ROLES:
+
+- Provider Health Monitoring Engineer
+- Automatic Failover Engineer
+- Provider Selection Algorithm Developer
+- GPU/CPU Availability Detection Engineer
+- Provider Adapter Developer
+- Session Availability Monitoring Specialist
+- Provider Compatibility Engineer
+
+RESPONSIBILITIES:
+
+- Provider health checks.
+- Worker heartbeat monitoring.
+- Automatic failure detection.
+- Provider availability tracking.
+- Resource capability matching.
+- Alternative provider selection.
+- Provider switching.
+- Provider recovery monitoring.
+
+SQUAD 02 — CHECKPOINT & STATE RECOVERY
+
+MISSION:
+Preserve computational progress and resume interrupted jobs from the last valid checkpoint.
+
+ROLES:
+
+- Checkpoint Architecture Engineer
+- State Serialization Engineer
+- Generation Progress Tracking Engineer
+- Model State Recovery Engineer
+- Recovery Automation Developer
+- Data Integrity Engineer
+- Resume Execution Engineer
+
+RESPONSIBILITIES:
+
+- Automatic checkpoint creation.
+- Execution progress tracking.
+- Model state serialization.
+- RNG state preservation.
+- Optimizer state preservation.
+- Recovery state management.
+- Checkpoint verification.
+- State restoration.
+- Resume execution.
+
+SQUAD 03 — DISTRIBUTED JOB ORCHESTRATION
+
+MISSION:
+Distribute and manage jobs intelligently across multiple compatible compute providers.
+
+ROLES:
+
+- Job Queue Architect
+- Distributed Scheduler Engineer
+- Task Execution Engineer
+- Worker Management Engineer
+- Job Priority Management Specialist
+- Dependency Tracking Engineer
+- Retry Logic Developer
+
+RESPONSIBILITIES:
+
+- Job queue management.
+- Task scheduling.
+- Priority management.
+- Dependency tracking.
+- Worker management.
+- Job retries.
+- Duplicate execution prevention.
+- Job status synchronization.
+- Execution history tracking.
+
+SQUAD 04 — PERSISTENT STORAGE & DATA PROTECTION
+
+MISSION:
+Keep checkpoints, models, outputs and execution metadata independent of temporary compute sessions.
+
+ROLES:
+
+- Persistent Storage Architect
+- Cloud Storage Engineer
+- Database Administrator
+- Backup & Recovery Engineer
+- Data Versioning Specialist
+- Storage Reliability Engineer
+- Atomic Checkpoint Developer
+
+RESPONSIBILITIES:
+
+- Persistent storage architecture.
+- Google Drive integration.
+- S3-compatible object storage.
+- Database management.
+- Backup and restore.
+- Data versioning.
+- Atomic checkpoint writes.
+- Storage integrity verification.
+- Artifact management.
+
+SQUAD 05 — FREE-TIER INTELLIGENCE & OPTIMIZATION
+
+MISSION:
+Maximize legitimate free compute utilization while respecting provider restrictions.
+
+ROLES:
+
+- Free-Tier Resource Discovery Engineer
+- GPU/CPU Capability Detection Engineer
+- RAM & VRAM Monitoring Engineer
+- Session Limit Monitoring Specialist
+- Resource Allocation Engineer
+- Provider Usage Tracking Engineer
+- Terms & Policy Compliance Analyst
+
+RESPONSIBILITIES:
+
+- Free-tier resource discovery.
+- GPU/CPU capability detection.
+- RAM and VRAM monitoring.
+- Session limitation tracking.
+- Resource allocation.
+- Provider usage tracking.
+- Provider compatibility analysis.
+- Free-resource optimization.
+- Terms and policy compliance.
+
+SQUAD 06 — GENERATION CONTINUITY & COMPATIBILITY
+
+MISSION:
+Ensure that different workloads can resume safely across compatible execution environments.
+
+ROLES:
+
+- AI Model Compatibility Engineer
+- PyTorch Integration Engineer
+- TensorFlow Integration Engineer
+- Framework Compatibility Specialist
+- RNG State Management Engineer
+- Optimizer State Recovery Engineer
+- Batch & Sequence Tracking Engineer
+- Output Continuity Validation Engineer
+
+RESPONSIBILITIES:
+
+- Model compatibility.
+- Framework compatibility.
+- Dependency reconstruction.
+- PyTorch integration.
+- TensorFlow integration.
+- RNG state management.
+- Optimizer state recovery.
+- Batch and sequence tracking.
+- Output continuity validation.
+
+---
+
+5. MASTER SYSTEM ARCHITECTURE
+
+The platform must use four independent architectural layers.
+
+LAYER 1 — CONTROL PLANE
+
+Components:
+
+1. User Interface
+2. API Gateway
+3. Authentication Manager
+4. Central Relay Controller
+5. Job Manager
+6. Job Scheduler
+7. Policy Engine
+8. Hybrid Approval Manager
+9. Notification Engine
+
+Responsibilities:
+
+- Receive user requests.
+- Register computational jobs.
+- Manage job lifecycles.
+- Schedule workloads.
+- Select providers.
+- Coordinate recovery.
+- Request manual approval when necessary.
+
+LAYER 2 — EXECUTION PLANE
+
+Components:
+
+1. Worker Agent
+2. Provider Adapter
+3. Runtime Manager
+4. Environment Builder
+5. Job Executor
+6. Resource Detector
+7. Heartbeat Manager
+8. Artifact Uploader
+
+Responsibilities:
+
+- Execute jobs.
+- Report worker health.
+- Detect resources.
+- Reconstruct environments.
+- Upload outputs.
+- Retrieve checkpoints.
+- Report execution status.
+
+LAYER 3 — STATE PLANE
+
+Components:
+
+1. Checkpoint Manager
+2. State Serializer
+3. State Validator
+4. Recovery Engine
+5. Job State Machine
+6. Execution Metadata Manager
+7. Version Manager
+
+Responsibilities:
+
+- Preserve computational progress.
+- Serialize supported states.
+- Validate checkpoints.
+- Track execution progress.
+- Restore compatible states.
+- Manage recovery attempts.
+
+LAYER 4 — STORAGE PLANE
+
+Components:
+
+1. PostgreSQL Database
+2. Redis Queue
+3. Persistent Object Storage
+4. Local Persistent Storage
+5. Model Storage
+6. Dataset Storage
+7. Artifact Storage
+8. Backup Storage
+9. Log Storage
+
+Responsibilities:
+
+- Store job records.
+- Store checkpoints.
+- Store model states.
+- Store outputs.
+- Maintain execution history.
+- Protect data integrity.
+- Support recovery after controller restart.
+
+---
+
+6. UNIVERSAL WORKLOAD SUPPORT ARCHITECTURE
+
+Each workload category must have a specialized recovery adapter.
+
+A. AI IMAGE GENERATION
+
+Support:
+
+- Stable Diffusion
+- SDXL
+- Compatible ComfyUI workflows
+- Other compatible image generation frameworks
+
+Recovery state:
+
+- Model identifier and revision.
+- Prompt and negative prompt.
+- Seed.
+- Sampler.
+- Scheduler.
+- Current denoising step.
+- Latent state where supported.
+- Generation configuration.
+- Output metadata.
+
+B. AI VIDEO GENERATION
+
+Recovery state:
+
+- Current frame index.
+- Chunk boundaries.
+- Temporal context.
+- Model configuration.
+- Frame output manifest.
+- Audio/video synchronization state.
+- Completed frame validation.
+
+C. LLM / TEXT GENERATION
+
+Recovery state:
+
+- Prompt.
+- Completed tokens.
+- Generation parameters.
+- Model revision.
+- RNG state.
+- KV-cache state where portable and supported.
+- Sampling configuration.
+
+D. MODEL TRAINING
+
+Recovery state:
+
+- Model weights.
+- Optimizer state.
+- Scheduler state.
+- Gradient scaler.
+- Global step.
+- Epoch.
+- Batch position.
+- RNG state.
+- Dataset revision.
+- Distributed sampler state.
+
+E. FINE-TUNING
+
+Recovery state:
+
+- Base model revision.
+- Adapter/LoRA weights.
+- Optimizer state.
+- Training progress.
+- Dataset position.
+- Learning rate scheduler.
+- RNG state.
+
+F. PYTHON SCRIPT EXECUTION
+
+Recovery state:
+
+- Job ID.
+- Execution phase.
+- Completed task IDs.
+- Intermediate outputs.
+- Serialized supported state.
+- Dependency versions.
+- Retry-safe task metadata.
+
+G. DATA PROCESSING
+
+Recovery state:
+
+- Dataset revision.
+- Completed partitions.
+- Current partition.
+- Processing configuration.
+- Intermediate artifacts.
+- Output manifest.
+- Validation results.
+
+IMPORTANT:
+A workload may only advertise checkpoint/resume support if its recovery adapter has been implemented and tested. Unsupported state must never be assumed portable.
+
+---
+
+7. COMPLETE SOFTWARE MODULE BREAKDOWN
+
+Develop the platform using 30 independently testable modules.
+
+M01 — API Gateway
+User requests and API communication.
+
+M02 — Job Manager
+Job creation, tracking and lifecycle.
+
+M03 — Job Queue
+Pending and running job management.
+
+M04 — Provider Registry
+Provider inventory and capabilities.
+
+M05 — Provider Adapter
+Provider communication interface.
+
+M06 — Health Monitor
+Worker heartbeat and health checks.
+
+M07 — Resource Detector
+CPU, RAM, GPU and VRAM detection.
+
+M08 — Intelligent Scheduler
+Compatible worker selection.
+
+M09 — Failover Manager
+Provider failure and switching logic.
+
+M10 — Checkpoint Engine
+Checkpoint creation and management.
+
+M11 — State Serializer
+Workload state serialization.
+
+M12 — State Validator
+Checkpoint integrity verification.
+
+M13 — Recovery Engine
+State restoration and job resumption.
+
+M14 — Environment Builder
+Dependency and environment reconstruction.
+
+M15 — Storage Manager
+Persistent storage and artifact management.
+
+M16 — Database Manager
+Metadata and job persistence.
+
+M17 — Workload Adapters
+Image, video, LLM, training and data processing.
+
+M18 — Execution Agent
+Worker-side job execution.
+
+M19 — Retry Manager
+Retry policies and recovery attempts.
+
+M20 — Idempotency Manager
+Duplicate execution prevention.
+
+M21 — Approval Manager
+Hybrid switching approval.
+
+M22 — Security Manager
+Authentication and permissions.
+
+M23 — Monitoring Engine
+Metrics and health monitoring.
+
+M24 — Logging Engine
+Structured execution logs.
+
+M25 — Notification Engine
+Failure and recovery notifications.
+
+M26 — Dashboard
+User interface and monitoring.
+
+M27 — Backup Manager
+Backup and restoration.
+
+M28 — Compliance Manager
+Provider terms, quotas and limitations.
+
+M29 — Testing Engine
+Automated reliability and compatibility tests.
+
+M30 — Plugin Manager
+Future provider integrations.
+
+---
+
+8. PROVIDER ADAPTER ARCHITECTURE
+
+All compute providers must implement a standardized worker interface.
+
+INITIAL INTERFACE:
+
+class ComputeProviderAdapter:
+
+    def validate_connection(self):
+        pass
+
+    def get_provider_info(self):
+        pass
+
+    def get_resources(self):
+        pass
+
+    def check_health(self):
+        pass
+
+    def register_worker(self):
+        pass
+
+    def submit_job(self, job):
+        pass
+
+    def get_job_status(self, job_id):
+        pass
+
+    def upload_checkpoint(self, checkpoint):
+        pass
+
+    def download_checkpoint(self, checkpoint_id):
+        pass
+
+    def terminate_job(self, job_id):
+        pass
+
+This is an abstract interface. Each provider must have its own independently tested implementation.
+
+PROVIDER DIRECTORY
+
+providers/
+│
+├── base/
+│   ├── adapter.py
+│   ├── worker_protocol.py
+│   └── resource_schema.py
+│
+├── colab/
+│   ├── adapter.py
+│   ├── runtime.py
+│   └── configuration.py
+│
+├── kaggle/
+│   ├── adapter.py
+│   ├── runtime.py
+│   └── configuration.py
+│
+├── huggingface/
+│   ├── adapter.py
+│   ├── spaces.py
+│   └── configuration.py
+│
+├── lightning/
+│   ├── adapter.py
+│   ├── studio.py
+│   └── configuration.py
+│
+├── local/
+│   ├── adapter.py
+│   ├── gpu.py
+│   └── configuration.py
+│
+└── custom/
+    ├── adapter.py
+    └── configuration.py
+
+Provider integrations must use documented APIs and permitted user-initiated or officially supported execution workflows.
+
+---
+
+9. INTELLIGENT HYBRID FAILOVER ENGINE
+
+SYSTEM MODE:
+HYBRID AUTOMATIC + MANUAL APPROVAL.
+
+FAILURE DETECTION CONDITIONS
+
+- Worker heartbeat missing.
+- Runtime disconnected.
+- Job execution exception.
+- GPU unavailable.
+- Storage unavailable.
+- Checkpoint corruption.
+- Network interruption.
+- Provider quota exhausted.
+- Runtime termination.
+- Environment incompatibility.
+
+RECOVERY WORKFLOW
+
+1. Monitor active job.
+2. Detect provider failure.
+3. Mark worker unavailable.
+4. Freeze job state transitions.
+5. Retrieve last valid checkpoint.
+6. Validate checkpoint integrity.
+7. Evaluate alternative providers.
+8. Compare hardware and workload compatibility.
+9. Check provider policy and resource eligibility.
+10. Select the next compatible worker.
+11. Request approval if risk or uncertainty exists.
+12. Reconstruct execution environment.
+13. Restore checkpoint.
+14. Resume the job.
+15. Verify output.
+16. Record recovery event.
+17. Notify user.
+
+AUTOMATIC SWITCHING CONDITIONS
+
+Automatic switching is allowed when:
+
+- Checkpoint is verified.
+- Provider is compatible.
+- Required resources are available.
+- Storage is accessible.
+- Usage is permitted.
+- Recovery operation is safe.
+- No conflicting worker owns the job.
+
+MANUAL APPROVAL CONDITIONS
+
+Request user approval when:
+
+- A paid resource is involved.
+- Compatibility is uncertain.
+- Checkpoint portability is uncertain.
+- Data conversion is required.
+- An operation may overwrite output.
+- Recovery involves a potentially destructive action.
+
+If no compatible provider is available, safely pause the job and preserve its state.
+
+---
+
+10. MINIMUM-LOSS CHECKPOINT ENGINE
+
+This is the highest-priority subsystem.
+
+CHECKPOINT STORAGE STRUCTURE
+
+storage/
+│
+├── jobs/
+│   └── JOB_000001/
+│       ├── metadata.json
+│       ├── job_config.json
+│       ├── environment.lock
+│       │
+│       ├── checkpoints/
+│       │   ├── checkpoint_0001/
+│       │   ├── checkpoint_0002/
+│       │   ├── checkpoint_0003/
+│       │   └── latest.json
+│       │
+│       ├── artifacts/
+│       ├── logs/
+│       ├── outputs/
+│       └── recovery/
+│
+└── backups/
+
+CHECKPOINT MANIFEST
+
+{
+  "job_id": "JOB_000001",
+  "checkpoint_id": "CKPT_000003",
+  "workload_type": "model_training",
+  "status": "verified",
+  "provider": "colab",
+  "global_step": 1500,
+  "epoch": 3,
+  "model_revision": "model-v1",
+  "framework": "pytorch",
+  "checkpoint_version": 1,
+  "integrity": {
+    "algorithm": "sha256",
+    "verified": true
+  }
+}
+
+CHECKPOINT SAVE PROCEDURE
+
+1. Reach a safe execution boundary.
+2. Pause or synchronize workload execution.
+3. Serialize supported workload state.
+4. Write checkpoint to temporary storage.
+5. Calculate file hashes.
+6. Verify uploaded files.
+7. Publish immutable checkpoint.
+8. Commit metadata transaction.
+9. Update latest valid checkpoint pointer.
+10. Apply retention policy only after successful commit.
+
+CRITICAL RULE:
+
+Never mark an incomplete or unverified checkpoint as the latest valid checkpoint.
+
+MINIMUM-LOSS STRATEGY
+
+- Adaptive checkpoint intervals.
+- Frequent checkpoints for expensive jobs.
+- Immutable checkpoint versions.
+- Last-known-good checkpoint preservation.
+- Atomic checkpoint commits.
+- Output chunking.
+- Periodic integrity verification.
+- Recovery metadata independent of workers.
+- Workload-specific safe boundaries.
+
+---
+
+11. JOB DATABASE ARCHITECTURE
+
+Use PostgreSQL as the production source of truth.
+
+Recommended database tables:
+
+1. users
+2. providers
+3. workers
+4. jobs
+5. job_attempts
+6. checkpoints
+7. artifacts
+8. provider_events
+9. recovery_events
+10. approvals
+11. resource_snapshots
+12. audit_logs
+
+Redis may be used for queueing and caching, but must not be the only persistent source of job state.
+
+JOB LIFECYCLE STATES
+
+CREATED
+QUEUED
+SCHEDULED
+RUNNING
+CHECKPOINTING
+FAILURE_DETECTED
+RECOVERY_PENDING
+CHECKPOINT_VALIDATION
+PROVIDER_SELECTION
+APPROVAL_REQUIRED
+ENVIRONMENT_RESTORATION
+RESUMING
+COMPLETED
+PAUSED
+FAILED
+CANCELLED
+RECOVERY_FAILED
+WAITING_FOR_PROVIDER
+MANUAL_INTERVENTION_REQUIRED
+
+Implement transactional state transitions.
+
+Use worker leases, fencing tokens and idempotency keys to prevent stale workers and duplicate side effects.
+
+---
+
+12. COMPLETE PROJECT DIRECTORY STRUCTURE
+
+universal-free-tier-relay/
+│
+├── README.md
+├── pyproject.toml
+├── requirements.txt
+├── .env.example
+├── docker-compose.yml
+├── Dockerfile
+│
+├── config/
+│   ├── settings.yaml
+│   ├── providers.yaml
+│   ├── resource_policy.yaml
+│   └── recovery_policy.yaml
+│
+├── core/
+│   ├── controller.py
+│   ├── job_manager.py
+│   ├── scheduler.py
+│   ├── event_bus.py
+│   ├── state_machine.py
+│   └── exceptions.py
+│
+├── api/
+│   ├── main.py
+│   ├── routes/
+│   ├── schemas/
+│   └── middleware/
+│
+├── providers/
+│   ├── base/
+│   ├── colab/
+│   ├── kaggle/
+│   ├── huggingface/
+│   ├── lightning/
+│   ├── local/
+│   └── custom/
+│
+├── workers/
+│   ├── agent.py
+│   ├── heartbeat.py
+│   ├── executor.py
+│   ├── environment.py
+│   └── resource_monitor.py
+│
+├── workloads/
+│   ├── base.py
+│   ├── image_generation/
+│   ├── video_generation/
+│   ├── llm/
+│   ├── training/
+│   ├── finetuning/
+│   ├── python_jobs/
+│   └── data_processing/
+│
+├── checkpoint/
+│   ├── manager.py
+│   ├── serializer.py
+│   ├── validator.py
+│   ├── manifest.py
+│   └── recovery.py
+│
+├── storage/
+│   ├── base.py
+│   ├── local.py
+│   ├── drive.py
+│   ├── object_storage.py
+│   └── backup.py
+│
+├── database/
+│   ├── models.py
+│   ├── repositories.py
+│   ├── migrations/
+│   └── connection.py
+│
+├── orchestration/
+│   ├── queue.py
+│   ├── retry.py
+│   ├── failover.py
+│   ├── approval.py
+│   └── leases.py
+│
+├── monitoring/
+│   ├── metrics.py
+│   ├── logging.py
+│   ├── alerts.py
+│   └── health.py
+│
+├── security/
+│   ├── authentication.py
+│   ├── secrets.py
+│   ├── permissions.py
+│   └── encryption.py
+│
+├── dashboard/
+│   ├── app.py
+│   ├── pages/
+│   └── components/
+│
+├── tests/
+│   ├── unit/
+│   ├── integration/
+│   ├── recovery/
+│   ├── provider/
+│   ├── security/
+│   └── chaos/
+│
+├── scripts/
+│   ├── start_controller.py
+│   ├── start_worker.py
+│   ├── register_provider.py
+│   └── verify_checkpoint.py
+│
+└── docs/
+    ├── architecture.md
+    ├── provider_setup.md
+    ├── recovery.md
+    ├── security.md
+    └── deployment.md
+
+---
+
+13. RECOMMENDED TECHNOLOGY STACK
+
+BACKEND
+
+- Python
+- FastAPI
+- Pydantic
+
+JOB QUEUE
+
+- Redis
+- RQ
+- Celery (optional)
+
+WORKFLOW ORCHESTRATION
+
+- Prefect
+- Temporal (advanced stage)
+
+CHECKPOINT MANAGEMENT
+
+- PyTorch Checkpoint
+- Custom State Manager
+- Safetensors where appropriate
+
+STORAGE
+
+- Google Drive
+- S3-compatible Object Storage
+- Local Persistent Storage
+
+DATABASE
+
+- SQLite for prototype
+- PostgreSQL for production
+
+PROVIDER INTEGRATION
+
+- Modular Python Adapters
+- Documented Provider APIs
+- Jupyter Integration
+
+MONITORING
+
+- Prometheus
+- Grafana
+- Structured Logging
+
+DASHBOARD
+
+- Streamlit for MVP
+- React for advanced frontend
+
+DEPLOYMENT
+
+- Docker
+- Linux
+- Git
+- CI/CD
+
+Initial MVP should avoid unnecessary infrastructure complexity.
+
+---
+
+14. DEVELOPMENT ROADMAP
+
+PHASE 0 — RESEARCH & FEASIBILITY
+
+Estimated duration: 3–5 days.
+
+Tasks:
+
+- Research Colab capabilities.
+- Research Kaggle capabilities.
+- Research Hugging Face Spaces.
+- Research Lightning AI.
+- Evaluate Local PC integration.
+- Check provider APIs.
+- Validate free-tier policies.
+- Define worker protocol.
+- Define checkpoint formats.
+- Prepare technical specification.
+
+EXIT CRITERION:
+Approved technical architecture and provider feasibility report.
+
+PHASE 1 — CORE CONTROLLER MVP
+
+Estimated duration: 5–7 days.
+
+Tasks:
+
+- FastAPI backend.
+- SQLite database.
+- Job registration.
+- Job lifecycle manager.
+- Local worker agent.
+- Basic execution engine.
+- Basic dashboard.
+
+EXIT CRITERION:
+User can submit a job and execute it through a local worker.
+
+PHASE 2 — CHECKPOINT ENGINE
+
+Estimated duration: 7–10 days.
+
+Tasks:
+
+- Checkpoint manager.
+- State serializer.
+- Checkpoint manifest.
+- Integrity verification.
+- Persistent storage.
+- Recovery metadata.
+- Resume engine.
+
+EXIT CRITERION:
+Interrupted local jobs can resume from the last verified checkpoint.
+
+PHASE 3 — PROVIDER ADAPTER FRAMEWORK
+
+Estimated duration: 7–12 days.
+
+Tasks:
+
+- Standard provider interface.
+- Local adapter.
+- Colab adapter.
+- Kaggle adapter.
+- Worker registration.
+- Resource detection.
+- Heartbeat monitoring.
+
+EXIT CRITERION:
+At least two independent environments can execute jobs through the same interface.
+
+PHASE 4 — AUTOMATIC FAILOVER
+
+Estimated duration: 7–10 days.
+
+Tasks:
+
+- Failure detection.
+- Provider health monitoring.
+- Provider ranking.
+- Hybrid approval.
+- Recovery automation.
+- Environment reconstruction.
+- Job resumption.
+
+EXIT CRITERION:
+A failed worker's verified checkpoint can resume on another compatible worker.
+
+PHASE 5 — UNIVERSAL WORKLOAD ADAPTERS
+
+Estimated duration: 10–20 days.
+
+Tasks:
+
+- Image generation adapter.
+- Video generation adapter.
+- LLM adapter.
+- Model training adapter.
+- Fine-tuning adapter.
+- Python execution adapter.
+- Data processing adapter.
+
+EXIT CRITERION:
+Each workload has independently implemented and tested recovery support.
+
+PHASE 6 — REMAINING PROVIDER INTEGRATIONS
+
+Estimated duration: 7–15 days.
+
+Tasks:
+
+- Hugging Face Spaces adapter.
+- Lightning AI adapter.
+- Local GPU adapter.
+- Custom provider SDK.
+- Provider capability validation.
+- Provider-specific compliance testing.
+
+EXIT CRITERION:
+Each supported provider adapter passes its compatibility and policy tests.
+
+PHASE 7 — PRODUCTION HARDENING
+
+Estimated duration: 7–14 days.
+
+Tasks:
+
+- PostgreSQL integration.
+- Security hardening.
+- Monitoring.
+- Logging.
+- Backup.
+- Disaster recovery.
+- Failure simulation.
+- Performance testing.
+- Deployment.
+- Documentation.
+
+EXIT CRITERION:
+Production release candidate with documented capabilities and limitations.
+
+All durations are estimates, not guaranteed deadlines.
+
+---
+
+15. TESTING & QUALITY ASSURANCE
+
+The Testing Department must validate real failure scenarios.
+
+TEST CASES:
+
+T01 — Colab disconnect.
+Expected: Recovery initiated.
+
+T02 — Kaggle session termination.
+Expected: Recovery initiated.
+
+T03 — Worker network loss.
+Expected: Worker marked unavailable.
+
+T04 — Checkpoint corruption.
+Expected: Invalid checkpoint rejected.
+
+T05 — Storage interruption.
+Expected: Last committed state preserved.
+
+T06 — GPU unavailable.
+Expected: Compatible alternative searched.
+
+T07 — Insufficient VRAM.
+Expected: Worker rejected.
+
+T08 — Duplicate job delivery.
+Expected: Duplicate side effects prevented.
+
+T09 — Controller restart.
+Expected: Jobs restored from persistent database.
+
+T10 — Manual approval denied.
+Expected: Job remains safely paused.
+
+T11 — Provider quota exhausted.
+Expected: Provider excluded from scheduling.
+
+T12 — Dependency mismatch.
+Expected: Environment rejected or reconstructed.
+
+T13 — Two workers claim one job.
+Expected: Stale worker fenced off.
+
+T14 — Recovery interrupted again.
+Expected: Next recovery attempt possible.
+
+T15 — Final output corruption.
+Expected: Output rejected and revalidated.
+
+RELEASE ACCEPTANCE CRITERIA
+
+- 100% integrity verification for committed checkpoints.
+- No incomplete checkpoint promoted to latest.
+- No loss of committed job metadata.
+- All provider switches logged.
+- All recovery attempts traceable.
+- Duplicate side effects prevented in tested workflows.
+- Recovery failures never silently mark jobs complete.
+- Every provider adapter has independent tests.
+- Every workload declares its actual recovery capabilities.
+- No prohibited provider automation.
+
+---
+
+16. PERFORMANCE & RECOVERY METRICS
+
+The dashboard must track:
+
+1. Job Success Rate.
+2. Recovery Success Rate.
+3. Recovery Time.
+4. Checkpoint Interval.
+5. Checkpoint Size.
+6. Lost Work Since Last Checkpoint.
+7. Provider Availability.
+8. GPU Utilization.
+9. VRAM Utilization.
+10. CPU Utilization.
+11. Queue Wait Time.
+12. Recovery Attempts.
+13. Storage Integrity.
+14. Data Transfer Time.
+15. Provider Usage Limits.
+
+INITIAL ENGINEERING TARGETS:
+
+- Controller availability: 99% during controlled testing.
+- Committed checkpoint integrity: 100%.
+- Recovery success: At least 95% in supported test scenarios.
+- Recovery data loss: No loss beyond the last committed checkpoint.
+- Duplicate committed outputs: Zero in tested idempotent workflows.
+
+These are target metrics, not measured guarantees.
+
+---
+
+17. SECURITY & COMPLIANCE
+
+Security must be implemented from the beginning.
+
+1. Encrypt provider credentials at rest.
+2. Never hardcode API keys or passwords.
+3. Use limited-scope worker credentials.
+4. Restrict worker permissions.
+5. Secure all network communication.
+6. Validate all uploaded checkpoints.
+7. Maintain audit logs.
+8. Use authenticated worker registration.
+9. Protect sensitive user data.
+10. Follow individual provider terms.
+11. Never bypass free-tier session limits.
+12. Never use unauthorized account sharing.
+13. Never use artificial keep-alive mechanisms to bypass provider restrictions.
+14. Use only permitted APIs and supported automation.
+15. Verify provider entitlements before job execution.
+
+---
+
+18. FINAL ENGINEERING RESPONSIBILITY MATRIX
+
+RESEARCH & INNOVATION:
+Owns feasibility, provider research, technologies and compatibility.
+
+CONCEPT & CREATIVE DESIGN:
+Owns architecture, workflows, API design and UX.
+
+TECHNICAL ENGINEERING:
+Owns source code, integration, backend, workers and recovery implementation.
+
+TESTING, SAFETY & QUALITY:
+Owns validation, failure simulation, security and release approval.
+
+PRODUCTION & PROJECT MANAGEMENT:
+Owns deployment, monitoring, documentation, maintenance and delivery.
+
+SPECIALIZED SQUADS:
+Own their respective subsystems while coordinating through the five major departments.
+
+Every module must have:
+
+- A designated technical owner.
+- Defined inputs and outputs.
+- Documented dependencies.
+- Independent tests.
+- Integration tests.
+- Versioned documentation.
+- Acceptance criteria.
+
+---
+
+19. MASTER PROJECT DEVELOPMENT RULES
+
+All departments and squads must follow these instructions:
+
+1. Do not begin full-scale implementation without completing feasibility research.
+2. Do not assume that all providers support the same execution model.
+3. Do not assume live process migration is possible.
+4. Prioritize checkpoint portability.
+5. Prioritize persistent state over temporary runtime storage.
+6. Build provider-independent interfaces.
+7. Keep workload-specific recovery logic modular.
+8. Test every module independently.
+9. Validate all checkpoint files before recovery.
+10. Prevent duplicate job execution and conflicting writes.
+11. Maintain complete recovery logs.
+12. Implement security from the beginning.
+13. Follow all provider terms and restrictions.
+14. Never claim an integration works before testing it.
+15. Never claim a recovery feature works without demonstrating it.
+16. Avoid unnecessary dependencies.
+17. Prefer open-source tools when technically appropriate.
+18. Maintain clear documentation.
+19. Build a working MVP before expanding the architecture.
+20. Deliver executable, tested and maintainable source code.
+
+---
+
+20. MASTER EXECUTION STRATEGY
+
+RECOMMENDED DEVELOPMENT ORDER:
+
+STEP 1:
+Build the Local PC Central Controller.
+
+STEP 2:
+Build the Persistent Checkpoint Engine.
+
+STEP 3:
+Build the Standard Worker Protocol.
+
+STEP 4:
+Integrate the Local PC Worker.
+
+STEP 5:
+Integrate Google Colab.
+
+STEP 6:
+Demonstrate actual Colab-to-Local checkpoint recovery.
+
+STEP 7:
+Integrate Kaggle.
+
+STEP 8:
+Demonstrate actual cross-provider recovery.
+
+STEP 9:
+Build workload-specific recovery adapters.
+
+STEP 10:
+Integrate Hugging Face Spaces and Lightning AI.
+
+STEP 11:
+Build the Hybrid Approval Dashboard.
+
+STEP 12:
+Implement Monitoring, Security and Backup.
+
+STEP 13:
+Perform Failure Injection and Reliability Testing.
+
+STEP 14:
+Prepare the Production Release.
+
+---
+
+21. FINAL PROJECT DELIVERABLES
+
+The complete project must eventually include:
+
+1. Complete Git Repository.
+2. Python Backend.
+3. Central Relay Controller.
+4. Provider Adapter Framework.
+5. Local Worker Agent.
+6. Colab Worker Integration.
+7. Kaggle Worker Integration.
+8. Hugging Face Integration.
+9. Lightning AI Integration.
+10. Checkpoint Engine.
+11. State Recovery Engine.
+12. Automatic Failover Engine.
+13. Hybrid Approval System.
+14. Persistent Storage System.
+15. Job Database.
+16. Workload Recovery Adapters.
+17. Resource Monitoring System.
+18. Security System.
+19. User Dashboard.
+20. Automated Test Suite.
+21. Deployment Scripts.
+22. Configuration Templates.
+23. Technical Documentation.
+24. Recovery Demonstration.
+25. Final Production Release Package.
+
+---
+
+22. OFFICIAL TECHNICAL REFERENCES
+
+Google Colab:
+https://research.google.com/colaboratory/faq.html
+
+Kaggle GPU Usage:
+https://www.kaggle.com/docs/efficient-gpu-usage
+
+Hugging Face Spaces:
+https://huggingface.co/docs/hub/en/spaces-overview
+
+Hugging Face GPU Spaces:
+https://huggingface.co/docs/hub/spaces-gpus
+
+Lightning AI:
+https://support.lightning.ai/pricing/
+
+Prefect:
+https://docs.prefect.io/
+
+Temporal:
+https://docs.temporal.io/
+
+---
+
+23. FINAL MASTER PROJECT INSTRUCTION
+
+All departments, engineering teams and specialized squads must work together as one unified engineering organization.
+
+The ultimate goal is to design, implement, test and deliver:
+
+ADVANCED MASTER UNIVERSAL FREE-TIER RELAY SYSTEM 🟡
+
+A reliable, intelligent, modular and provider-independent computational infrastructure capable of recovering interrupted jobs across compatible compute providers using persistent checkpoints, automated failure detection, hybrid failover, environment reconstruction and verified state restoration.
+
+PRIMARY PRIORITY:
+
+MINIMUM GENERATION LOSS.
+
+SECONDARY PRIORITIES:
+
+- Maximum legitimate free-tier utilization.
+- Fast recovery.
+- Reliable cross-provider compatibility.
+- Data integrity.
+- Scalable architecture.
+- Modular provider expansion.
+- Long-term maintainability.
+
+FINAL VISION:
+
+ONE CENTRAL CONTROLLER.
+MULTIPLE COMPUTE PROVIDERS.
+ONE PERSISTENT JOB STATE.
+INTELLIGENT AUTOMATIC RECOVERY.
+MINIMUM POSSIBLE GENERATION LOSS.
+
+BUILD A REAL, TESTED, DOCUMENTED AND PRODUCTION-READY SYSTEM — NOT JUST A THEORETICAL ARCHITECTURE.

@@ -34,7 +34,9 @@ export class RelayOrchestrator {
       !res.supports_arbitrary_notebooks &&
       (workloadType === 'pytorch_training' ||
         workloadType === 'finetuning' ||
-        workloadType === 'python_script')
+        workloadType === 'python_script' ||
+        workloadType === 'data_processing' ||
+        workloadType === 'video_generation')
     ) {
       return false;
     }

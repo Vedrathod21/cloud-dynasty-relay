@@ -122,6 +122,7 @@ export default function App() {
   const [formCkptEvery, setFormCkptEvery] = useState(5);
   const [formProvider, setFormProvider] = useState<'colab' | 'kaggle' | 'lightning' | 'huggingface' | 'local'>('colab');
   const [formVram, setFormVram] = useState(8);
+  const [formStrictVram, setFormStrictVram] = useState(true);
   const [formIdempotency, setFormIdempotency] = useState('');
   const [formSwitchingMode, setFormSwitchingMode] = useState<SwitchingMode>('hybrid_auto');
   const [formError, setFormError] = useState<string | null>(null);
@@ -397,6 +398,7 @@ export default function App() {
         checkpoint_every: Number(formCkptEvery),
         preferred_provider: formProvider,
         vram_required_gb: Number(formVram),
+        strict_vram: formStrictVram,
         idempotency_key: formIdempotency.trim() || undefined,
         auto_failover: formSwitchingMode === 'hybrid_auto',
         switching_mode: formSwitchingMode,
@@ -1252,6 +1254,15 @@ export default function App() {
                         Capability Notice: Requested {formVram}GB VRAM exceeds {selectedFormResources.display_name} ({selectedFormResources.vram_gb}GB); scheduler will select a matching node or reject if strict.
                       </p>
                     )}
+                    <label className="flex items-center gap-2 pt-1.5 text-slate-300 font-mono cursor-pointer select-none">
+                      <input
+                        type="checkbox"
+                        checked={formStrictVram}
+                        onChange={(e) => setFormStrictVram(e.target.checked)}
+                        className="rounded border-slate-700 bg-slate-900 text-[#c8a96b] focus:ring-[#c8a96b]"
+                      />
+                      <span>Enforce Strict VRAM Guard (reject under-provisioned workers)</span>
+                    </label>
                   </div>
                 )}
 
