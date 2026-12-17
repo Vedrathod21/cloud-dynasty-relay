@@ -27,7 +27,9 @@ import {
   BookOpen,
   PauseCircle,
   Gauge,
+  GitBranch,
 } from 'lucide-react';
+import { BlueprintAuditLab } from './components/BlueprintAuditLab';
 
 import { RelayOrchestrator } from './core/orchestrator';
 import { Job, JobStatus, CheckpointManifest, WorkloadType, SwitchingMode } from './types/relay';
@@ -104,7 +106,7 @@ function getPipelineStage(status: JobStatus | undefined, failoverCount = 0): num
 }
 
 export default function App() {
-  const [activeTab, setActiveTab] = useState<'relay' | 'jobs' | 'checkpoints' | 'providers' | 'tests'>('relay');
+  const [activeTab, setActiveTab] = useState<'relay' | 'jobs' | 'checkpoints' | 'providers' | 'blueprint' | 'tests'>('relay');
   const [currentJob, setCurrentJob] = useState<Job | null>(null);
   const [allJobs, setAllJobs] = useState<Job[]>([]);
   const [isRunning, setIsRunning] = useState(false);
@@ -549,6 +551,7 @@ export default function App() {
                 { id: 'jobs', label: `Jobs & Queue (${allJobs.length})`, icon: Layers },
                 { id: 'checkpoints', label: `Checkpoints (${checkpoints.length})`, icon: ShieldCheck },
                 { id: 'providers', label: 'Fleet & Policy', icon: Server },
+                { id: 'blueprint', label: 'Blueprint & Audit', icon: GitBranch },
                 { id: 'tests', label: `QA T01-T15 (${passedTests}/${testResults.length})`, icon: CheckCircle2 },
               ].map((tab) => {
                 const Icon = tab.icon;
@@ -1552,7 +1555,10 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5: T01-T15 VERIFICATION SUITE */}
+        {/* TAB 5: ARCHITECTURE BLUEPRINT, SCENARIO LAB & AUDIT */}
+        {activeTab === 'blueprint' && <BlueprintAuditLab />}
+
+        {/* TAB 6: T01-T15 VERIFICATION SUITE */}
         {activeTab === 'tests' && (
           <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
