@@ -2,6 +2,8 @@ import { Job, JobHistoryEntry, JobStatus, SwitchingMode } from '../types/relay';
 import { DuplicateJobError, RelayError, StaleWorkerError } from './exceptions';
 import { JobStateMachine } from './state_machine';
 
+const memoryFallbackStore = new Map<string, string>();
+
 export class JobManager {
   private jobs: Map<string, Job> = new Map();
   private machines: Map<string, JobStateMachine> = new Map();
@@ -20,16 +22,17 @@ export class JobManager {
   private loadFromStorage() {
     if (!this.persistEnabled) return;
     try {
-      if (typeof window !== 'undefined' && window.localStorage) {
-        const raw = localStorage.getItem(this.storageKey);
-        if (raw) {
-          const parsed: { jobs: [string, Job][]; idempotency: [string, string][] } = JSON.parse(raw);
-          this.jobs = new Map(parsed.jobs || []);
-          this.idempotency = new Map(parsed.idempotency || []);
-          this.machines = new Map();
-          for (const [id, job] of this.jobs.entries()) {
-            this.machines.set(id, new JobStateMachine(job.status));
-          }
+      const raw =
+        typeof window !== 'undefined' && window.localStorage
+          ? localStorage.getItem(this.storageKey)
+          : memoryFallbackStore.get(this.storageKey) ?? null;
+      if (raw) {
+        const parsed: { jobs: [string, Job][]; idempotency: [string, string][] } = JSON.parse(raw);
+        this.jobs = new Map(parsed.jobs || []);
+        this.idempotency = new Map(parsed.idempotency || []);
+        this.machines = new Map();
+        for (const [id, job] of this.jobs.entries()) {
+          this.machines.set(id, new JobStateMachine(job.status));
         }
       }
     } catch (e) {
@@ -40,14 +43,14 @@ export class JobManager {
   private persist() {
     if (!this.persistEnabled) return;
     try {
+      const payload = JSON.stringify({
+        jobs: Array.from(this.jobs.entries()),
+        idempotency: Array.from(this.idempotency.entries()),
+      });
       if (typeof window !== 'undefined' && window.localStorage) {
-        localStorage.setItem(
-          this.storageKey,
-          JSON.stringify({
-            jobs: Array.from(this.jobs.entries()),
-            idempotency: Array.from(this.idempotency.entries()),
-          })
-        );
+        localStorage.setItem(this.storageKey, payload);
+      } else {
+        memoryFallbackStore.set(this.storageKey, payload);
       }
     } catch (e) {
       console.warn('Could not persist JobManager', e);
