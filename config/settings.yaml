@@ -1,0 +1,24 @@
+# Cloud Dynasty Free-Tier Relay — MVP settings
+system:
+  name: "Cloud Dynasty Free-Tier Relay"
+  version: "0.1.0"
+  brand: "Cloud Dynasty Intelligence"
+
+checkpoint:
+  default_interval: 5
+  integrity_algorithm: "sha256"
+  retention_keep_last: 10
+
+providers:
+  local:
+    enabled: true
+  colab:
+    enabled: true
+    type: simulated  # real integration requires user notebook + Drive
+  kaggle:
+    enabled: true
+    type: simulated
+
+recovery:
+  hybrid_approval: true
+  max_attempts: 5
