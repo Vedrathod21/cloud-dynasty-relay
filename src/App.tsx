@@ -25,13 +25,16 @@ import {
   Lock,
   Sparkles,
   BookOpen,
+  PauseCircle,
+  Gauge,
 } from 'lucide-react';
 
 import { RelayOrchestrator } from './core/orchestrator';
-import { Job, JobStatus, CheckpointManifest, WorkloadType } from './types/relay';
+import { Job, JobStatus, CheckpointManifest, WorkloadType, SwitchingMode } from './types/relay';
 import {
   LocalProvider,
   SimulatedColabProvider,
+  SimulatedHuggingFaceSpacesProvider,
   SimulatedKaggleProvider,
   SimulatedLightningProvider,
 } from './providers/adapters';
@@ -41,11 +44,14 @@ import { runAllTests, TestResult } from './tests/runner';
 const colabProvider = new SimulatedColabProvider();
 const kaggleProvider = new SimulatedKaggleProvider();
 const lightningProvider = new SimulatedLightningProvider();
+const huggingfaceProvider = new SimulatedHuggingFaceSpacesProvider();
 const localProvider = new LocalProvider();
+
 const orchestrator = new RelayOrchestrator([
   colabProvider,
   kaggleProvider,
   lightningProvider,
+  huggingfaceProvider,
   localProvider,
 ]);
 
@@ -105,7 +111,7 @@ export default function App() {
   const [checkpoints, setCheckpoints] = useState<CheckpointManifest[]>([]);
   const [testResults, setTestResults] = useState<TestResult[]>([]);
   const [runningTests, setRunningTests] = useState(false);
-  const [providerTick, setProviderTick] = useState(0); // forces re-render on provider state changes
+  const [providerTick, setProviderTick] = useState(0);
   const [logs, setLogs] = useState<Array<{ time: string; text: string; type?: 'info' | 'warn' | 'success' | 'error' }>>([]);
   const [copiedHash, setCopiedHash] = useState<string | null>(null);
 
@@ -113,13 +119,12 @@ export default function App() {
   const [formWorkload, setFormWorkload] = useState<WorkloadType>('llm_generation');
   const [formSteps, setFormSteps] = useState(30);
   const [formCkptEvery, setFormCkptEvery] = useState(5);
-  const [formProvider, setFormProvider] = useState<'colab' | 'kaggle' | 'lightning' | 'local'>('colab');
+  const [formProvider, setFormProvider] = useState<'colab' | 'kaggle' | 'lightning' | 'huggingface' | 'local'>('colab');
   const [formVram, setFormVram] = useState(8);
   const [formIdempotency, setFormIdempotency] = useState('');
-  const [formAutoFailover, setFormAutoFailover] = useState(true);
+  const [formSwitchingMode, setFormSwitchingMode] = useState<SwitchingMode>('hybrid_auto');
   const [formError, setFormError] = useState<string | null>(null);
 
-  // Checkpoint inspect modal
   const [inspectedCkpt, setInspectedCkpt] = useState<{ manifest: CheckpointManifest; state: any } | null>(null);
 
   const logsEndRef = useRef<HTMLDivElement>(null);
@@ -135,12 +140,21 @@ export default function App() {
   }, [logs]);
 
   useEffect(() => {
-    addLog('Cloud Dynasty Universal Free-Tier Relay initialized (Colab, Kaggle, Lightning/HF, Local).', 'info');
+    const restoredJobs = orchestrator.jobs.listJobs();
+    setAllJobs(restoredJobs);
+    if (restoredJobs.length > 0) {
+      setCurrentJob({ ...restoredJobs[0] });
+      setCheckpoints(orchestrator.checkpoints.listCheckpoints(restoredJobs[0].job_id));
+      addLog(`Restored ${restoredJobs.length} job record(s) from persistent state store.`, 'info');
+    } else {
+      addLog('Cloud Dynasty Universal Free-Tier Relay v1.0 initialized.', 'info');
+    }
     runTestSuite();
   }, []);
 
   const syncState = (jobId?: string) => {
-    setAllJobs(orchestrator.jobs.listJobs());
+    const jobsList = orchestrator.jobs.listJobs();
+    setAllJobs(jobsList);
     const targetId = jobId || currentJob?.job_id;
     if (targetId) {
       try {
@@ -148,7 +162,7 @@ export default function App() {
         setCurrentJob({ ...j });
         setCheckpoints(orchestrator.checkpoints.listCheckpoints(targetId));
       } catch {
-        // Ignore if job not found
+        setCheckpoints(orchestrator.checkpoints.listAllCheckpoints());
       }
     } else {
       setCheckpoints(orchestrator.checkpoints.listAllCheckpoints());
@@ -156,17 +170,18 @@ export default function App() {
     setProviderTick((t) => t + 1);
   };
 
-  // Full 12-Step Interactive Recovery Demo (Colab -> Crash at 17 -> Kaggle Recovery -> Complete 30)
+  // Demo: Colab -> Disconnect at 17 -> Verified step 15 -> Kaggle Resume -> Step 30
   const handleStartDemo = async () => {
     if (isRunning) return;
     abortRunRef.current = false;
     setIsRunning(true);
     setLogs([]);
-    addLog('Starting Cloud Dynasty Relay recovery demo (LLM Generation: Colab -> Crash -> Kaggle)...', 'info');
+    addLog('Starting Cloud Dynasty Relay v1.0 demo (Colab -> Failure at 17 -> Kaggle Failover)...', 'info');
 
     colabProvider.revive();
     kaggleProvider.revive();
     lightningProvider.revive();
+    huggingfaceProvider.revive();
     localProvider.revive();
 
     const job = orchestrator.submit({
@@ -175,23 +190,22 @@ export default function App() {
       checkpoint_every: 5,
       preferred_provider: 'colab',
       vram_required_gb: 8,
-      auto_failover: true,
+      switching_mode: 'hybrid_auto',
     });
     syncState(job.job_id);
-    addLog(`[Step 1-4] Registered ${job.job_id} on Google Colab (Tesla T4, 15GB VRAM).`, 'info');
-    await new Promise((r) => setTimeout(r, 450));
+    addLog(`[Step 1-4] Registered ${job.job_id} on Google Colab (Lease Token #${job.fencing_token}).`, 'info');
+    await new Promise((r) => setTimeout(r, 420));
 
     let active = job;
     for (let s = 1; s <= 17; s++) {
       if (abortRunRef.current) break;
-
       if (s === 17) {
         active = orchestrator.stepOnce(active.job_id, 17);
         syncState(active.job_id);
-        addLog(`Step 17: Colab free-tier session disconnected! Volatile RAM wiped (step 16 uncommitted).`, 'error');
+        addLog(`Step 17: Colab runtime disconnected! Volatile RAM wiped (step 16 lost).`, 'error');
         const latest = orchestrator.checkpoints.getLatest(active.job_id);
         addLog(
-          `[Step 6-7] Retrieved latest verified checkpoint: Step ${latest?.global_step} (${latest?.checkpoint_id}) SHA-256 ${latest?.integrity.hash.substring(0, 16)}...`,
+          `[Step 6-7] Retrieved verified checkpoint: Step ${latest?.global_step} (${latest?.checkpoint_id}, ${latest?.size_bytes}B) SHA-256 ${latest?.integrity.hash.substring(0, 16)}...`,
           'warn'
         );
         break;
@@ -199,25 +213,23 @@ export default function App() {
         active = orchestrator.stepOnce(active.job_id);
         syncState(active.job_id);
         if (s % 5 === 0) {
-          addLog(`[Step 5] Atomic checkpoint committed & verified at step ${s} (SHA-256 OK).`, 'success');
+          addLog(`[Step 5] Atomic checkpoint verified at step ${s} (SHA-256 OK).`, 'success');
         }
-        await new Promise((r) => setTimeout(r, 110));
+        await new Promise((r) => setTimeout(r, 100));
       }
     }
 
-    await new Promise((r) => setTimeout(r, 750));
+    await new Promise((r) => setTimeout(r, 700));
 
-    // Step 8-10: Failover & Environment Reconstruction onto Kaggle
-    addLog('[Step 8-9] Selecting next compatible GPU provider (Kaggle Dual T4) & reconstructing environment...', 'info');
+    addLog('[Step 8-9] Reselecting Kaggle Dual T4 & reconstructing environment...', 'info');
     active = orchestrator.recover(active.job_id, 'kaggle');
     syncState(active.job_id);
     addLog(
-      `[Step 10] Resumed on ${active.provider?.toUpperCase()} from verified step ${active.current_step} (discarded ${active.lost_uncheckpointed_steps} uncommitted RAM step).`,
+      `[Step 10] Resumed on KAGGLE (Token #${active.fencing_token}) at step ${active.current_step} (Recovery: ${active.recovery_time_ms}ms, discarded ${active.lost_uncheckpointed_steps} uncommitted RAM step).`,
       'success'
     );
-    await new Promise((r) => setTimeout(r, 700));
+    await new Promise((r) => setTimeout(r, 650));
 
-    // Complete remaining steps
     while (!abortRunRef.current && active.status !== JobStatus.COMPLETED) {
       const prevStep = active.current_step;
       active = orchestrator.stepOnce(active.job_id);
@@ -226,15 +238,14 @@ export default function App() {
         addLog(`[Step 5] Checkpoint committed at step ${active.current_step} on ${active.provider?.toUpperCase()}.`, 'success');
       }
       if (active.status === JobStatus.FAILURE_DETECTED) {
-        addLog(`Provider ${active.provider} interrupted! Triggering automatic failover...`, 'warn');
         active = orchestrator.recover(active.job_id);
         syncState(active.job_id);
       }
-      await new Promise((r) => setTimeout(r, 95));
+      await new Promise((r) => setTimeout(r, 90));
     }
 
     if (active.status === JobStatus.COMPLETED) {
-      addLog(`[Step 11-12] Output validated & delivered! ${active.current_step}/${active.total_steps} steps completed with 0 committed loss.`, 'success');
+      addLog(`[Step 11-12] Output validated & delivered! ${active.current_step}/${active.total_steps} steps completed.`, 'success');
       confetti({
         particleCount: 80,
         spread: 70,
@@ -245,10 +256,9 @@ export default function App() {
     setIsRunning(false);
   };
 
-  // Auto-run active job with live auto-failover if provider is killed mid-flight
   const handleAutoRunJob = async () => {
     if (!currentJob || isRunning) return;
-    if (currentJob.status === JobStatus.COMPLETED) return;
+    if (currentJob.status === JobStatus.COMPLETED || currentJob.status === JobStatus.PAUSED) return;
     abortRunRef.current = false;
     setIsRunning(true);
 
@@ -258,7 +268,12 @@ export default function App() {
       try {
         active = orchestrator.recover(active.job_id);
         syncState(active.job_id);
-        addLog(`Auto-recovered ${active.job_id} onto ${active.provider?.toUpperCase()} at step ${active.current_step}.`, 'success');
+        if (active.status === JobStatus.APPROVAL_REQUIRED) {
+          addLog(`Manual approval required before failover to ${active.pending_approval?.target_provider}.`, 'warn');
+          setIsRunning(false);
+          return;
+        }
+        addLog(`Recovered ${active.job_id} onto ${active.provider?.toUpperCase()} at step ${active.current_step}.`, 'success');
       } catch (e: any) {
         addLog(`Recovery failed: ${e.message}`, 'error');
         setIsRunning(false);
@@ -272,26 +287,30 @@ export default function App() {
       syncState(active.job_id);
 
       if (active.status === JobStatus.FAILURE_DETECTED) {
-        addLog(`Provider disconnect detected on ${active.provider}! Volatile RAM cleared.`, 'error');
+        addLog(`Disconnect detected on ${active.provider}! Volatile RAM wiped.`, 'error');
         if (active.auto_failover) {
-          await new Promise((r) => setTimeout(r, 500));
+          await new Promise((r) => setTimeout(r, 450));
           try {
             active = orchestrator.recover(active.job_id);
             syncState(active.job_id);
-            addLog(`Auto-failover succeeded -> resumed on ${active.provider?.toUpperCase()} at verified step ${active.current_step}.`, 'success');
+            if (active.status === JobStatus.APPROVAL_REQUIRED) {
+              addLog(`Hybrid Approval Gate triggered: ${active.pending_approval?.reason}`, 'warn');
+              break;
+            }
+            addLog(`Auto-failover -> resumed on ${active.provider?.toUpperCase()} (Token #${active.fencing_token}) at step ${active.current_step}.`, 'success');
           } catch (err: any) {
-            addLog(`Auto-failover halted: ${err.message}`, 'error');
+            addLog(`Failover halted: ${err.message}`, 'error');
             break;
           }
         } else {
-          addLog('Auto-failover disabled: awaiting manual recovery command.', 'warn');
+          addLog('Manual approval policy active: awaiting operator recovery decision.', 'warn');
           break;
         }
       } else if (active.current_step !== prevStep && active.current_step % (active.config.checkpoint_every || 5) === 0) {
-        addLog(`Verified SHA-256 checkpoint saved at step ${active.current_step}.`, 'success');
+        addLog(`Verified SHA-256 checkpoint committed at step ${active.current_step}.`, 'success');
       }
 
-      await new Promise((r) => setTimeout(r, 140));
+      await new Promise((r) => setTimeout(r, 130));
     }
 
     if (active.status === JobStatus.COMPLETED) {
@@ -306,7 +325,7 @@ export default function App() {
       const updated = orchestrator.stepOnce(currentJob.job_id);
       syncState(updated.job_id);
       if (updated.status === JobStatus.FAILURE_DETECTED) {
-        addLog(`Provider unhealthy! Job ${updated.job_id} moved to FAILURE_DETECTED.`, 'error');
+        addLog(`Worker unhealthy! Job ${updated.job_id} entered FAILURE_DETECTED.`, 'error');
       } else {
         addLog(`Executed step ${updated.current_step}/${updated.total_steps} on ${updated.provider}.`, 'info');
       }
@@ -321,7 +340,7 @@ export default function App() {
     if (p && typeof p.forceDisconnect === 'function') {
       p.forceDisconnect();
       setProviderTick((t) => t + 1);
-      addLog(`Injected mid-job disconnect on ${currentJob.provider.toUpperCase()}! Next heartbeat will trigger failover.`, 'warn');
+      addLog(`Injected mid-job disconnect on ${currentJob.provider.toUpperCase()}!`, 'warn');
     }
   };
 
@@ -331,13 +350,39 @@ export default function App() {
       addLog(`Initiating recovery for ${currentJob.job_id}${providerChoice ? ` onto ${providerChoice}` : ''}...`, 'info');
       const recovered = orchestrator.recover(currentJob.job_id, providerChoice);
       syncState(recovered.job_id);
-      addLog(
-        `Recovered on ${recovered.provider?.toUpperCase()} from verified step ${recovered.current_step}!`,
-        'success'
-      );
+      if (recovered.status === JobStatus.APPROVAL_REQUIRED) {
+        addLog(`Approval required: ${recovered.pending_approval?.reason}`, 'warn');
+      } else {
+        addLog(
+          `Recovered on ${recovered.provider?.toUpperCase()} (Token #${recovered.fencing_token}) at step ${recovered.current_step}.`,
+          'success'
+        );
+      }
     } catch (e: any) {
       syncState(currentJob.job_id);
       addLog(`Recovery failed: ${e.message}`, 'error');
+    }
+  };
+
+  const handleApproveRecovery = () => {
+    if (!currentJob) return;
+    try {
+      const approved = orchestrator.approveRecovery(currentJob.job_id);
+      syncState(approved.job_id);
+      addLog(`Approved failover to ${approved.provider?.toUpperCase()} — resumed at step ${approved.current_step}.`, 'success');
+    } catch (e: any) {
+      addLog(`Approval error: ${e.message}`, 'error');
+    }
+  };
+
+  const handleDenyRecovery = () => {
+    if (!currentJob) return;
+    try {
+      const paused = orchestrator.denyRecovery(currentJob.job_id);
+      syncState(paused.job_id);
+      addLog(`Recovery denied by operator — ${paused.job_id} safely PAUSED with verified state intact.`, 'warn');
+    } catch (e: any) {
+      addLog(`Denial error: ${e.message}`, 'error');
     }
   };
 
@@ -352,12 +397,13 @@ export default function App() {
         preferred_provider: formProvider,
         vram_required_gb: Number(formVram),
         idempotency_key: formIdempotency.trim() || undefined,
-        auto_failover: formAutoFailover,
+        auto_failover: formSwitchingMode === 'hybrid_auto',
+        switching_mode: formSwitchingMode,
       });
       syncState(job.job_id);
       setActiveTab('relay');
       addLog(
-        `Submitted ${job.job_id} (${formWorkload}, ${job.total_steps} steps, ckpt/${formCkptEvery}) -> assigned to ${job.provider?.toUpperCase()}.`,
+        `Submitted ${job.job_id} (${formWorkload}, ${job.total_steps} steps, ${formSwitchingMode}) -> ${job.provider?.toUpperCase()}.`,
         'success'
       );
     } catch (err: any) {
@@ -370,7 +416,7 @@ export default function App() {
     try {
       orchestrator.checkpoints.corruptCheckpoint(ckpt.job_id, ckpt.checkpoint_id);
       syncState(ckpt.job_id);
-      addLog(`Fault injected: ${ckpt.checkpoint_id} corrupted! SHA-256 validator will reject it on recovery.`, 'warn');
+      addLog(`Fault injected: ${ckpt.checkpoint_id} corrupted! SHA-256 validator will reject it.`, 'warn');
     } catch (e: any) {
       addLog(`Corruption failed: ${e.message}`, 'error');
     }
@@ -382,7 +428,10 @@ export default function App() {
       const results = await runAllTests();
       setTestResults(results);
       const passedCount = results.filter((r) => r.status === 'passed').length;
-      addLog(`Verification suite completed: ${passedCount}/${results.length} tests passed.`, passedCount === results.length ? 'success' : 'error');
+      addLog(
+        `QA Verification Suite (T01-T15): ${passedCount}/${results.length} passed.`,
+        passedCount === results.length ? 'success' : 'error'
+      );
     } catch (e: any) {
       addLog(`Test suite error: ${e.message}`, 'error');
     } finally {
@@ -426,10 +475,16 @@ export default function App() {
             <Activity className="w-3.5 h-3.5 animate-pulse" /> Running
           </span>
         );
-      case JobStatus.CHECKPOINTING:
+      case JobStatus.APPROVAL_REQUIRED:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 inline-flex items-center gap-1.5">
-            <HardDrive className="w-3.5 h-3.5" /> Checkpointing
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1.5 animate-pulse">
+            <AlertTriangle className="w-3.5 h-3.5" /> Approval Required
+          </span>
+        );
+      case JobStatus.PAUSED:
+        return (
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-700/60 text-slate-200 border border-slate-600 inline-flex items-center gap-1.5">
+            <PauseCircle className="w-3.5 h-3.5" /> Paused
           </span>
         );
       case JobStatus.FAILURE_DETECTED:
@@ -452,6 +507,15 @@ export default function App() {
   const allProviderList = Array.from(orchestrator.providers.values());
   const passedTests = testResults.filter((t) => t.status === 'passed').length;
 
+  // Section 16 aggregate metrics
+  const completedCount = allJobs.filter((j) => j.status === JobStatus.COMPLETED).length;
+  const totalFailovers = allJobs.reduce((acc, j) => acc + j.failover_count, 0);
+  const avgRecoveryMs =
+    totalFailovers > 0
+      ? Math.round(allJobs.reduce((acc, j) => acc + j.recovery_time_ms, 0) / Math.max(1, allJobs.filter((j) => j.recovery_time_ms > 0).length))
+      : 0;
+  const healthyNodes = allProviderList.filter((p) => p.checkHealth()).length;
+
   return (
     <div className="min-h-screen bg-[#030509] text-slate-100 celestial-bg flex flex-col font-sans" data-provider-tick={providerTick}>
       {/* Top Navigation */}
@@ -470,11 +534,11 @@ export default function App() {
                     CLOUD DYNASTY
                   </span>
                   <span className="text-[10px] font-mono tracking-widest px-2 py-0.5 rounded bg-[#c8a96b]/20 text-[#c8a96b] border border-[#c8a96b]/30">
-                    FREE-TIER RELAY
+                    RELAY v1.0
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-400">
-                  Fault-Tolerant Compute Relay · Persistent Checkpoint Recovery
+                  Universal Multi-Provider Relay · Minimum-Loss Checkpoint Recovery
                 </p>
               </div>
             </div>
@@ -485,7 +549,7 @@ export default function App() {
                 { id: 'jobs', label: `Jobs & Queue (${allJobs.length})`, icon: Layers },
                 { id: 'checkpoints', label: `Checkpoints (${checkpoints.length})`, icon: ShieldCheck },
                 { id: 'providers', label: 'Fleet & Policy', icon: Server },
-                { id: 'tests', label: `Tests (${passedTests}/${testResults.length})`, icon: CheckCircle2 },
+                { id: 'tests', label: `QA T01-T15 (${passedTests}/${testResults.length})`, icon: CheckCircle2 },
               ].map((tab) => {
                 const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
@@ -534,14 +598,14 @@ export default function App() {
                     {currentJob ? currentJob.status : 'STANDBY'}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1 font-mono truncate">
-                    {currentJob ? `${currentJob.job_id} · ${currentJob.workload_type}` : 'No active workload'}
+                    {currentJob ? `${currentJob.job_id} · Lease #${currentJob.fencing_token}` : 'No active workload'}
                   </div>
                 </div>
               </div>
 
               <div className="bg-[#080f1d]/85 border border-[#315d91]/40 rounded-xl p-4 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Active Compute Node</span>
+                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Active Worker</span>
                   <Server className="w-4 h-4 text-[#315d91]" />
                 </div>
                 <div className="mt-2">
@@ -550,23 +614,23 @@ export default function App() {
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1 font-mono truncate">
                     {currentJob
-                      ? `Failovers: ${currentJob.failover_count} · Worker: ${currentJob.worker_id || '—'}`
-                      : 'Colab / Kaggle / Lightning / Local'}
+                      ? `Failovers: ${currentJob.failover_count} · Mode: ${currentJob.switching_mode}`
+                      : `${healthyNodes}/${allProviderList.length} Nodes Online`}
                   </div>
                 </div>
               </div>
 
               <div className="bg-[#080f1d]/85 border border-[#6550a0]/40 rounded-xl p-4 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Checkpoint Continuity</span>
-                  <ShieldCheck className="w-4 h-4 text-[#6550a0]" />
+                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Minimum-Loss Gauge</span>
+                  <Gauge className="w-4 h-4 text-[#6550a0]" />
                 </div>
                 <div className="mt-2">
                   <div className="text-lg font-bold font-mono text-slate-100">
                     {currentJob ? `${currentJob.current_step} / ${currentJob.total_steps}` : '0 / 0'}
                   </div>
                   <div className="text-[11px] text-slate-400 mt-1 font-mono">
-                    {checkpoints.length} verified · {currentJob?.lost_uncheckpointed_steps ?? 0} RAM steps rolled back
+                    {checkpoints.length} verified · {currentJob?.lost_uncheckpointed_steps ?? 0} RAM steps lost
                   </div>
                 </div>
               </div>
@@ -605,15 +669,50 @@ export default function App() {
               </div>
             </div>
 
+            {/* Hybrid Manual Approval Gate Prompt (Section 9 & T10) */}
+            {currentJob?.status === JobStatus.APPROVAL_REQUIRED && currentJob.pending_approval && (
+              <div className="bg-amber-950/35 border border-amber-500/60 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4 dynasty-glow-gold">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 text-amber-300 font-bold text-sm">
+                    <AlertTriangle className="w-4 h-4" />
+                    Hybrid Switching Approval Required
+                  </div>
+                  <p className="text-xs text-slate-200 font-mono">
+                    {currentJob.pending_approval.reason} · Target:{' '}
+                    <span className="text-[#c8a96b] uppercase font-bold">
+                      {currentJob.pending_approval.target_provider}
+                    </span>{' '}
+                    · Checkpoint Step {currentJob.pending_approval.restored_step}
+                  </p>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    onClick={handleApproveRecovery}
+                    className="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold"
+                  >
+                    Approve & Resume
+                  </button>
+                  <button
+                    onClick={handleDenyRecovery}
+                    className="px-3.5 py-2 rounded-lg bg-rose-950/80 hover:bg-rose-900 border border-rose-700 text-rose-200 text-xs font-bold"
+                  >
+                    Deny & Pause Safely
+                  </button>
+                </div>
+              </div>
+            )}
+
             {/* 12-Step Relay Execution Pipeline */}
             <div className="bg-[#080f1d]/90 border border-slate-800/80 rounded-xl p-4">
-              <div className="flex items-center justify-between mb-3">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                 <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
                   12-Step Fault-Tolerant Execution Pipeline
                 </span>
-                <span className="text-[11px] text-[#c8a96b] font-mono">
-                  Checkpoint-First Architecture (No Live GPU RAM Migration)
-                </span>
+                <div className="flex items-center gap-4 text-[11px] font-mono text-slate-400">
+                  <span>Jobs Completed: <strong className="text-emerald-400">{completedCount}/{allJobs.length}</strong></span>
+                  <span>Total Failovers: <strong className="text-[#c8a96b]">{totalFailovers}</strong></span>
+                  <span>Avg Recovery: <strong className="text-sky-400">{avgRecoveryMs}ms</strong></span>
+                </div>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-1.5">
                 {WORKFLOW_STEPS.map((step) => {
@@ -647,15 +746,15 @@ export default function App() {
                 <div className="flex items-center space-x-2">
                   <Cpu className="w-4 h-4 text-[#c8a96b]" />
                   <h2 className="font-dynasty text-sm font-semibold tracking-wide text-slate-200">
-                    Multi-Provider Relay Fleet
+                    Multi-Provider Relay Fleet (5 Adapters)
                   </h2>
                 </div>
                 <span className="text-[11px] font-mono text-slate-400">
-                  External SHA-256 Checkpoint Store · Policy-Compliant Workers
+                  Checkpoint-Based Restoration · HF Spaces App-Host Compliant
                 </span>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
                 {allProviderList.map((adapter) => {
                   const res = adapter.getResources();
                   const isActiveNode = currentJob?.provider === adapter.name;
@@ -689,6 +788,9 @@ export default function App() {
                         <p className="text-slate-400">
                           VRAM: {res.vram_gb}GB · RAM: {res.ram_gb}GB
                         </p>
+                        <p className="text-[10px] text-slate-500">
+                          {res.execution_model === 'app_hosting' ? 'App Hosting Only' : 'Compute Worker'}
+                        </p>
                       </div>
                       {isActiveNode && (
                         <div className="mt-2.5 pt-2 border-t border-[#c8a96b]/25 flex items-center justify-between text-[11px]">
@@ -705,7 +807,7 @@ export default function App() {
               {currentJob && (
                 <div className="pt-4 border-t border-slate-800 space-y-4">
                   <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-mono">
-                    <div className="flex items-center space-x-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       <span className="text-slate-400">Progress:</span>
                       <span className="text-white font-bold">
                         {currentJob.current_step} / {currentJob.total_steps} Steps
@@ -714,7 +816,7 @@ export default function App() {
                         ({Math.round((currentJob.current_step / currentJob.total_steps) * 100)}%)
                       </span>
                       <span className="text-[10px] px-2 py-0.5 rounded bg-slate-800 text-slate-300">
-                        {currentJob.auto_failover ? 'Auto-Failover: ON' : 'Auto-Failover: MANUAL'}
+                        {currentJob.switching_mode === 'hybrid_auto' ? 'Mode: Hybrid Auto' : 'Mode: Manual Approval'}
                       </span>
                     </div>
                     <div>{getStatusBadge(currentJob.status)}</div>
@@ -734,9 +836,11 @@ export default function App() {
                     <div className="flex items-center justify-between text-[10px] font-mono uppercase text-slate-400 mb-1">
                       <span className="flex items-center gap-1.5">
                         <Sparkles className="w-3 h-3 text-[#c8a96b]" />
-                        Workload State & Output Continuity ({currentJob.workload_type})
+                        Workload Continuity State ({currentJob.workload_type})
                       </span>
-                      <span>VRAM Req: {currentJob.vram_required_gb} GB</span>
+                      <span>
+                        VRAM Req: {currentJob.vram_required_gb}GB · Fencing Token #{currentJob.fencing_token}
+                      </span>
                     </div>
                     <p className="text-xs font-mono text-emerald-300/95 leading-relaxed break-words">
                       {currentJob.last_output_preview}
@@ -747,7 +851,12 @@ export default function App() {
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="flex flex-wrap items-center gap-2">
                       <button
-                        disabled={isRunning || currentJob.status === JobStatus.COMPLETED}
+                        disabled={
+                          isRunning ||
+                          currentJob.status === JobStatus.COMPLETED ||
+                          currentJob.status === JobStatus.PAUSED ||
+                          currentJob.status === JobStatus.APPROVAL_REQUIRED
+                        }
                         onClick={handleAutoRunJob}
                         className="px-3 py-1.5 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] text-xs font-bold disabled:opacity-40 transition-all flex items-center gap-1.5"
                       >
@@ -759,7 +868,9 @@ export default function App() {
                         disabled={
                           isRunning ||
                           currentJob.status === JobStatus.COMPLETED ||
-                          currentJob.status === JobStatus.FAILURE_DETECTED
+                          currentJob.status === JobStatus.FAILURE_DETECTED ||
+                          currentJob.status === JobStatus.PAUSED ||
+                          currentJob.status === JobStatus.APPROVAL_REQUIRED
                         }
                         onClick={handleStepSingle}
                         className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 border border-slate-700 disabled:opacity-40 transition-all flex items-center gap-1"
@@ -893,6 +1004,9 @@ export default function App() {
                               <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 uppercase">
                                 {ckpt.provider}
                               </span>
+                              <span className="text-[10px] font-mono text-slate-500">
+                                {ckpt.size_bytes}B
+                              </span>
                               {ckpt.status === 'corrupted' ? (
                                 <span className="text-[10px] text-rose-400 flex items-center gap-1 font-semibold">
                                   <ShieldAlert className="w-3 h-3" /> Corrupted
@@ -947,10 +1061,10 @@ export default function App() {
                 </div>
                 <div>
                   <h2 className="font-dynasty text-base font-bold text-slate-100">
-                    Dispatch New Relay Job
+                    Dispatch Universal Workload
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Select AI workload, VRAM envelope, and idempotency protection.
+                    7 workload adapters with hybrid switching & idempotency keys.
                   </p>
                 </div>
               </div>
@@ -964,17 +1078,20 @@ export default function App() {
               <form onSubmit={handleCreateCustomJob} className="space-y-4">
                 <div>
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
-                    Workload Type
+                    Universal Workload Category
                   </label>
                   <select
                     value={formWorkload}
                     onChange={(e) => setFormWorkload(e.target.value as WorkloadType)}
                     className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-[#c8a96b]"
                   >
-                    <option value="llm_generation">LLM Token Generation (KV-Step + RNG)</option>
-                    <option value="pytorch_training">PyTorch Training (AdamW + Loss Curve)</option>
-                    <option value="diffusion">Diffusion Synthesis (Latent Denoising)</option>
-                    <option value="progressive">Progressive Compute Counter</option>
+                    <option value="llm_generation">LLM / Text Generation (Tokens + KV + RNG)</option>
+                    <option value="image_generation">AI Image Generation (SDXL Latent + Seed)</option>
+                    <option value="video_generation">AI Video Generation (Frame Chunk + AV Sync)</option>
+                    <option value="pytorch_training">AI Model Training (Weights + AdamW + Epoch)</option>
+                    <option value="finetuning">Model Fine-Tuning (LoRA Adapter + LR Sched)</option>
+                    <option value="python_script">Python Script Execution (Task IDs + State)</option>
+                    <option value="data_processing">Data Processing (Partition Manifests)</option>
                   </select>
                 </div>
 
@@ -1023,11 +1140,11 @@ export default function App() {
                   </div>
                   <div>
                     <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
-                      Idempotency Key (Optional)
+                      Idempotency Key
                     </label>
                     <input
                       type="text"
-                      placeholder="e.g. batch-01"
+                      placeholder="e.g. run-alpha-01"
                       value={formIdempotency}
                       onChange={(e) => setFormIdempotency(e.target.value)}
                       className="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-sm text-white font-mono focus:outline-none focus:border-[#c8a96b]"
@@ -1039,39 +1156,59 @@ export default function App() {
                   <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
                     Preferred Initial Provider
                   </label>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                    {(['colab', 'kaggle', 'lightning', 'local'] as const).map((prov) => (
+                  <div className="grid grid-cols-3 sm:grid-cols-5 gap-1.5">
+                    {(['colab', 'kaggle', 'lightning', 'huggingface', 'local'] as const).map((prov) => (
                       <button
                         type="button"
                         key={prov}
                         onClick={() => setFormProvider(prov)}
-                        className={`p-2 rounded-lg border text-left text-xs font-semibold uppercase font-mono transition-all ${
+                        className={`p-2 rounded-lg border text-center text-[10px] font-semibold uppercase font-mono transition-all ${
                           formProvider === prov
                             ? 'border-[#c8a96b] bg-[#c8a96b]/20 text-[#c8a96b]'
                             : 'border-slate-800 bg-slate-900/60 text-slate-400 hover:bg-slate-800'
                         }`}
                       >
-                        {prov}
+                        {prov === 'huggingface' ? 'HF Space' : prov}
                       </button>
                     ))}
                   </div>
                 </div>
 
-                <label className="flex items-center space-x-2 text-xs text-slate-300 cursor-pointer pt-1">
-                  <input
-                    type="checkbox"
-                    checked={formAutoFailover}
-                    onChange={(e) => setFormAutoFailover(e.target.checked)}
-                    className="rounded border-slate-700 bg-slate-900 text-[#c8a96b]"
-                  />
-                  <span>Enable Automatic Cross-Provider Failover on Disconnect</span>
-                </label>
+                <div>
+                  <label className="block text-[11px] font-semibold uppercase tracking-wider text-slate-300 mb-1.5 font-mono">
+                    Failover Switching Policy
+                  </label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setFormSwitchingMode('hybrid_auto')}
+                      className={`p-2.5 rounded-lg border text-xs font-semibold transition-all ${
+                        formSwitchingMode === 'hybrid_auto'
+                          ? 'border-[#c8a96b] bg-[#c8a96b]/20 text-[#c8a96b]'
+                          : 'border-slate-800 bg-slate-900/60 text-slate-400'
+                      }`}
+                    >
+                      Hybrid Automatic
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormSwitchingMode('manual_approval')}
+                      className={`p-2.5 rounded-lg border text-xs font-semibold transition-all ${
+                        formSwitchingMode === 'manual_approval'
+                          ? 'border-[#c8a96b] bg-[#c8a96b]/20 text-[#c8a96b]'
+                          : 'border-slate-800 bg-slate-900/60 text-slate-400'
+                      }`}
+                    >
+                      Manual Approval Gate
+                    </button>
+                  </div>
+                </div>
 
                 <button
                   type="submit"
                   className="w-full py-2.5 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#c8a96b]/20 flex items-center justify-center gap-2"
                 >
-                  <Play className="w-4 h-4 fill-current" /> Dispatch Job to Orchestrator
+                  <Play className="w-4 h-4 fill-current" /> Dispatch Job to Central Controller
                 </button>
               </form>
             </div>
@@ -1081,22 +1218,33 @@ export default function App() {
               <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
                 <div>
                   <h2 className="font-dynasty text-base font-bold text-slate-100">
-                    Orchestrator Job Registry
+                    Persistent Job Registry
                   </h2>
                   <p className="text-xs text-slate-400">
-                    Select any job to monitor, inject disconnects, or trigger failover.
+                    Survives controller restarts. Select any job to inspect or recover.
                   </p>
                 </div>
-                <span className="text-xs font-mono text-[#c8a96b]">{allJobs.length} Total</span>
+                <button
+                  onClick={() => {
+                    orchestrator.jobs.clear();
+                    orchestrator.checkpoints.clearAll();
+                    setCurrentJob(null);
+                    syncState();
+                    addLog('Persistent job registry & checkpoint vault cleared.', 'info');
+                  }}
+                  className="px-2.5 py-1 rounded bg-rose-950/50 border border-rose-800/50 text-rose-300 text-[11px] font-semibold"
+                >
+                  Clear All
+                </button>
               </div>
 
               {allJobs.length === 0 ? (
                 <div className="flex-1 flex flex-col items-center justify-center py-12 text-center">
                   <Layers className="w-10 h-10 text-slate-700 mb-2" />
-                  <p className="text-sm text-slate-400">No jobs dispatched yet.</p>
+                  <p className="text-sm text-slate-400">No jobs registered yet.</p>
                 </div>
               ) : (
-                <div className="space-y-2.5 overflow-y-auto max-h-[460px] pr-1">
+                <div className="space-y-2.5 overflow-y-auto max-h-[480px] pr-1">
                   {allJobs.map((j) => (
                     <div
                       key={j.job_id}
@@ -1111,7 +1259,7 @@ export default function App() {
                       }`}
                     >
                       <div className="space-y-1">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono text-xs font-bold text-white">{j.job_id}</span>
                           <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">
                             {j.workload_type}
@@ -1123,7 +1271,7 @@ export default function App() {
                           )}
                         </div>
                         <div className="text-[11px] font-mono text-slate-400">
-                          Provider: <span className="text-slate-200 uppercase">{j.provider || '—'}</span> · Progress:{' '}
+                          Node: <span className="text-slate-200 uppercase">{j.provider || '—'}</span> · Lease #{j.fencing_token} ·{' '}
                           <span className="text-slate-200">
                             {j.current_step}/{j.total_steps}
                           </span>{' '}
@@ -1148,7 +1296,7 @@ export default function App() {
                   State Plane · External Checkpoint Vault
                 </h2>
                 <p className="text-xs text-slate-400">
-                  SHA-256 verified manifests with RNG & optimizer state. Inject corruption to test tamper rejection.
+                  Atomic SHA-256 manifests with RNG, optimizer, latent, & partition states. Inject tampering to test rejection.
                 </p>
               </div>
               <button
@@ -1205,9 +1353,9 @@ export default function App() {
                         </span>
                       </div>
                       <div className="flex justify-between">
-                        <span className="text-slate-500">Provider / Framework:</span>
+                        <span className="text-slate-500">Provider / Size:</span>
                         <span className="font-mono uppercase">
-                          {ckpt.provider} · {ckpt.framework}
+                          {ckpt.provider} · {ckpt.size_bytes}B
                         </span>
                       </div>
                     </div>
@@ -1228,7 +1376,6 @@ export default function App() {
                         <button
                           onClick={() => handleCorruptCheckpoint(ckpt)}
                           className="px-2.5 py-1.5 rounded bg-rose-950/60 hover:bg-rose-900/70 border border-rose-800/50 text-rose-300 text-xs font-semibold"
-                          title="Inject storage corruption to test SHA-256 rejection"
                         >
                           Tamper
                         </button>
@@ -1246,95 +1393,119 @@ export default function App() {
           <div className="space-y-6">
             <div className="pb-3 border-b border-slate-800">
               <h2 className="font-dynasty text-base font-bold text-slate-100">
-                Execution Plane · Provider Fleet & Policy Compliance
+                Execution Plane · Provider Fleet, Quotas & Policy Compliance
               </h2>
               <p className="text-xs text-slate-400">
-                Modular provider adapters tracking hardware capabilities, free-tier quotas, and strict terms compliance.
+                Real hardware compatibility matrix, quota enforcement, and free-tier terms compliance guard.
               </p>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
               {allProviderList.map((adapter) => {
                 const res = adapter.getResources();
                 const quotaPct = res.weekly_quota_hours
                   ? Math.round((res.quota_used_hours / res.weekly_quota_hours) * 100)
                   : 0;
+                const isQuotaExhausted = Boolean((adapter as any).quotaExhausted);
                 return (
                   <div
                     key={adapter.name}
-                    className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 space-y-4"
+                    className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 space-y-4 flex flex-col justify-between"
                   >
-                    <div className="flex items-center justify-between">
-                      <div>
-                        <h3 className="font-bold text-sm text-slate-100">{res.display_name}</h3>
-                        <p className="text-[11px] font-mono text-slate-400">{res.notes}</p>
-                      </div>
-                      <span
-                        className={`text-xs px-2.5 py-0.5 rounded-full font-mono ${
-                          res.available
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                            : 'bg-rose-950 text-rose-300 border border-rose-800'
-                        }`}
-                      >
-                        {res.available ? 'ONLINE' : 'DISCONNECTED'}
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 gap-2 text-xs bg-slate-950/60 p-3 rounded-lg border border-slate-800/80 font-mono">
-                      <div>
-                        <span className="text-slate-500 block text-[10px]">GPU / Accelerator</span>
-                        <span className="text-amber-300">{res.gpu_name || 'CPU Only'}</span>
-                      </div>
-                      <div>
-                        <span className="text-slate-500 block text-[10px]">VRAM / RAM / CPU</span>
-                        <span className="text-slate-200">
-                          {res.vram_gb}GB / {res.ram_gb}GB / {res.cpu_cores}c
+                    <div className="space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div>
+                          <h3 className="font-bold text-sm text-slate-100">{res.display_name}</h3>
+                          <p className="text-[11px] font-mono text-slate-400">{res.notes}</p>
+                        </div>
+                        <span
+                          className={`text-[10px] px-2 py-0.5 rounded-full font-mono shrink-0 ${
+                            res.available
+                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                              : 'bg-rose-950 text-rose-300 border border-rose-800'
+                          }`}
+                        >
+                          {isQuotaExhausted ? 'QUOTA FULL' : res.available ? 'ONLINE' : 'DISCONNECTED'}
                         </span>
                       </div>
-                    </div>
 
-                    {res.weekly_quota_hours && (
-                      <div className="space-y-1">
-                        <div className="flex justify-between text-[11px] font-mono text-slate-400">
-                          <span>Quota Used</span>
-                          <span>
-                            {res.quota_used_hours}h / {res.weekly_quota_hours}h ({quotaPct}%)
+                      <div className="grid grid-cols-2 gap-2 text-xs bg-slate-950/60 p-3 rounded-lg border border-slate-800/80 font-mono">
+                        <div>
+                          <span className="text-slate-500 block text-[10px]">Execution Model</span>
+                          <span className="text-sky-300">{res.execution_model}</span>
+                        </div>
+                        <div>
+                          <span className="text-slate-500 block text-[10px]">VRAM / RAM / CPU</span>
+                          <span className="text-slate-200">
+                            {res.vram_gb}GB / {res.ram_gb}GB / {res.cpu_cores}c
                           </span>
                         </div>
-                        <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-                          <div
-                            className="h-full bg-[#315d91]"
-                            style={{ width: `${quotaPct}%` }}
-                          />
-                        </div>
                       </div>
-                    )}
 
-                    <div className="flex items-start gap-2 text-[11px] bg-emerald-950/20 border border-emerald-900/40 rounded-lg p-2.5 text-emerald-200/90">
-                      <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
-                      <span>{res.compliance_note}</span>
+                      {res.weekly_quota_hours && (
+                        <div className="space-y-1">
+                          <div className="flex justify-between text-[11px] font-mono text-slate-400">
+                            <span>Quota Used</span>
+                            <span>
+                              {res.quota_used_hours}h / {res.weekly_quota_hours}h ({quotaPct}%)
+                            </span>
+                          </div>
+                          <div className="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
+                            <div
+                              className={`h-full ${isQuotaExhausted ? 'bg-rose-500' : 'bg-[#315d91]'}`}
+                              style={{ width: `${quotaPct}%` }}
+                            />
+                          </div>
+                        </div>
+                      )}
+
+                      <div className="flex items-start gap-2 text-[11px] bg-emerald-950/20 border border-emerald-900/40 rounded-lg p-2.5 text-emerald-200/90">
+                        <Lock className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                        <span>{res.compliance_note}</span>
+                      </div>
                     </div>
 
-                    <button
-                      onClick={() => {
-                        const a = adapter as any;
-                        if (res.available) {
-                          a.forceDisconnect();
-                          addLog(`${res.display_name} disconnected.`, 'warn');
-                        } else {
-                          a.revive();
-                          addLog(`${res.display_name} revived.`, 'success');
-                        }
-                        syncState();
-                      }}
-                      className={`w-full py-1.5 rounded text-xs font-semibold transition-all ${
-                        res.available
-                          ? 'bg-rose-950/60 border border-rose-800/60 text-rose-300 hover:bg-rose-900/70'
-                          : 'bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 hover:bg-emerald-900/70'
-                      }`}
-                    >
-                      {res.available ? 'Simulate Session Disconnect' : 'Revive Worker Session'}
-                    </button>
+                    <div className="flex gap-2">
+                      <button
+                        onClick={() => {
+                          const a = adapter as any;
+                          if (res.available) {
+                            a.forceDisconnect();
+                            addLog(`${res.display_name} disconnected.`, 'warn');
+                          } else {
+                            a.revive();
+                            addLog(`${res.display_name} revived.`, 'success');
+                          }
+                          syncState();
+                        }}
+                        className={`flex-1 py-1.5 rounded text-xs font-semibold transition-all ${
+                          res.available
+                            ? 'bg-rose-950/60 border border-rose-800/60 text-rose-300 hover:bg-rose-900/70'
+                            : 'bg-emerald-950/60 border border-emerald-800/60 text-emerald-300 hover:bg-emerald-900/70'
+                        }`}
+                      >
+                        {res.available ? 'Disconnect' : 'Revive'}
+                      </button>
+
+                      {typeof (adapter as any).exhaustQuota === 'function' && (
+                        <button
+                          onClick={() => {
+                            const a = adapter as any;
+                            if (a.quotaExhausted) {
+                              a.revive();
+                              addLog(`${res.display_name} quota reset.`, 'success');
+                            } else {
+                              a.exhaustQuota();
+                              addLog(`${res.display_name} quota exhausted — excluded from scheduler.`, 'warn');
+                            }
+                            syncState();
+                          }}
+                          className="px-2.5 py-1.5 rounded text-xs font-semibold bg-amber-950/60 border border-amber-800/50 text-amber-300 hover:bg-amber-900/60"
+                        >
+                          {isQuotaExhausted ? 'Reset Quota' : 'Exhaust Quota'}
+                        </button>
+                      )}
+                    </div>
                   </div>
                 );
               })}
@@ -1352,23 +1523,23 @@ export default function App() {
                 {[
                   {
                     title: '1. External State',
-                    desc: 'Checkpoints live outside ephemeral Colab/Kaggle RAM in verified external storage.',
+                    desc: 'Checkpoints live outside volatile Colab/Kaggle RAM in verified external storage.',
                   },
                   {
                     title: '2. Checkpoint First',
-                    desc: 'Atomic SHA-256 checkpoints & latest pointers are established before execution.',
+                    desc: 'Atomic SHA-256 checkpoints & latest pointers are committed before promotion.',
                   },
                   {
                     title: '3. Provider Independence',
-                    desc: 'Core orchestrator routes cleanly across Colab, Kaggle, Lightning, and Local.',
+                    desc: 'Central controller routes cleanly across Colab, Kaggle, Lightning, and Local.',
                   },
                   {
                     title: '4. Duplicate Protection',
-                    desc: 'Idempotency keys prevent double execution and corrupted state on retries.',
+                    desc: 'Idempotency keys and fencing tokens prevent stale workers and double outputs.',
                   },
                   {
                     title: '5. Policy Compliance',
-                    desc: 'No CAPTCHA bypass or quota evasion; operates within permitted free-tier rules.',
+                    desc: 'No CAPTCHA bypass or keep-alive evasion; respects free-tier quotas and roles.',
                   },
                 ].map((p) => (
                   <div key={p.title} className="bg-slate-900/60 border border-slate-800 rounded-lg p-3">
@@ -1381,16 +1552,16 @@ export default function App() {
           </div>
         )}
 
-        {/* TAB 5: VERIFICATION SUITE */}
+        {/* TAB 5: T01-T15 VERIFICATION SUITE */}
         {activeTab === 'tests' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
               <div>
                 <h2 className="font-dynasty text-base font-bold text-slate-100">
-                  Safety & Quality Verification Suite ({passedTests}/{testResults.length} Passing)
+                  QA & Safety Verification Suite — T01 to T15 ({passedTests}/{testResults.length} Passing)
                 </h2>
                 <p className="text-xs text-slate-400">
-                  Automated checks for crash recovery, RAM loss boundaries, tamper rejection, idempotency, and VRAM matching.
+                  Validates Colab/Kaggle crashes, checkpoint corruption, RAM loss boundaries, idempotency, fencing tokens, hybrid approval, and quotas.
                 </p>
               </div>
               <button
@@ -1399,27 +1570,28 @@ export default function App() {
                 className="px-4 py-2 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#c8a96b]/20 flex items-center gap-1.5"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${runningTests ? 'animate-spin' : ''}`} />
-                {runningTests ? 'Running...' : 'Re-run Suite'}
+                {runningTests ? 'Running...' : 'Re-run T01-T15'}
               </button>
             </div>
 
-            <div className="space-y-3">
-              {testResults.map((t, idx) => (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              {testResults.map((t) => (
                 <div
-                  key={idx}
+                  key={t.id}
                   className="bg-[#080f1d] border border-slate-800 rounded-xl p-4 flex items-start justify-between hover:border-slate-700 transition-all"
                 >
-                  <div className="space-y-1">
-                    <div className="flex items-center space-x-2">
-                      <span>
-                        {t.status === 'passed' ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                        ) : (
-                          <XCircle className="w-4 h-4 text-rose-500" />
-                        )}
+                  <div className="space-y-1 pr-2">
+                    <div className="flex items-center flex-wrap gap-2">
+                      {t.status === 'passed' ? (
+                        <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      ) : (
+                        <XCircle className="w-4 h-4 text-rose-500 shrink-0" />
+                      )}
+                      <span className="text-[11px] font-mono px-1.5 py-0.5 rounded bg-[#c8a96b]/20 text-[#c8a96b] font-bold">
+                        {t.id}
                       </span>
-                      <span className="font-mono text-sm font-bold text-white">{t.name}</span>
-                      <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-400 uppercase">
+                      <span className="font-mono text-xs font-bold text-white">{t.name}</span>
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 text-slate-400 uppercase">
                         {t.category}
                       </span>
                     </div>
@@ -1466,8 +1638,8 @@ export default function App() {
                   <span className="text-slate-500">Global Step:</span> {inspectedCkpt.manifest.global_step}
                 </p>
                 <p>
-                  <span className="text-slate-500">Provider / Framework:</span>{' '}
-                  {inspectedCkpt.manifest.provider} / {inspectedCkpt.manifest.framework}
+                  <span className="text-slate-500">Provider / Framework / Size:</span>{' '}
+                  {inspectedCkpt.manifest.provider} / {inspectedCkpt.manifest.framework} / {inspectedCkpt.manifest.size_bytes}B
                 </p>
                 <p>
                   <span className="text-slate-500">SHA-256 Digest:</span>{' '}
@@ -1487,7 +1659,7 @@ export default function App() {
 
               <div>
                 <span className="text-slate-400 block mb-1 font-semibold uppercase">
-                  Deserialized State Payload (RNG, Optimizer, Progress):
+                  Deserialized Portable State Payload:
                 </span>
                 <pre className="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-200 overflow-x-auto text-[11px]">
                   {JSON.stringify(inspectedCkpt.state, null, 2)}
@@ -1510,7 +1682,7 @@ export default function App() {
       <footer className="border-t border-slate-900 bg-[#080f1d]/60 py-4 mt-auto">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500">
           <div>
-            Cloud Dynasty Intelligence · Universal Fault-Tolerant Compute Relay
+            Cloud Dynasty Intelligence · Universal Fault-Tolerant Compute Relay v1.0
           </div>
           <div className="flex items-center space-x-4 mt-2 sm:mt-0 font-mono">
             <span>Beyond Boundaries. Beyond Time.</span>

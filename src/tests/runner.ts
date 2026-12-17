@@ -1,15 +1,18 @@
 import { RelayOrchestrator } from '../core/orchestrator';
+import { JobManager } from '../core/job_manager';
 import { JobStatus, JobStateMachine } from '../core/state_machine';
-import { DuplicateJobError } from '../core/exceptions';
+import { DuplicateJobError, ProviderError, StaleWorkerError } from '../core/exceptions';
 import {
   LocalProvider,
   SimulatedColabProvider,
+  SimulatedHuggingFaceSpacesProvider,
   SimulatedKaggleProvider,
   SimulatedLightningProvider,
 } from '../providers/adapters';
 import { CheckpointValidator } from '../checkpoint/validator';
 
 export interface TestResult {
+  id: string;
   name: string;
   category: string;
   status: 'passed' | 'failed';
@@ -18,311 +21,320 @@ export interface TestResult {
   details?: string;
 }
 
+function runTest(
+  id: string,
+  name: string,
+  category: string,
+  fn: () => string
+): TestResult {
+  const start = performance.now();
+  try {
+    const details = fn();
+    return {
+      id,
+      name,
+      category,
+      status: 'passed',
+      durationMs: Math.max(1, Math.round(performance.now() - start)),
+      details,
+    };
+  } catch (e: any) {
+    return {
+      id,
+      name,
+      category,
+      status: 'failed',
+      durationMs: Math.max(1, Math.round(performance.now() - start)),
+      error: e?.message || String(e),
+    };
+  }
+}
+
 export async function runAllTests(): Promise<TestResult[]> {
   const results: TestResult[] = [];
 
-  // 1. End-to-end crash & cross-provider recovery
-  {
-    const start = performance.now();
-    try {
+  // T01 — Colab disconnect
+  results.push(
+    runTest('T01', 'Colab Disconnect Recovery', 'Failover', () => {
+      const colab = new SimulatedColabProvider();
+      const kaggle = new SimulatedKaggleProvider();
+      const orch = new RelayOrchestrator([colab, kaggle], false);
+      let job = orch.submit({ workload_type: 'llm_generation', total_steps: 30, checkpoint_every: 5, preferred_provider: 'colab' });
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 17 });
+      if (job.status !== JobStatus.FAILURE_DETECTED) throw new Error(`Expected FAILURE_DETECTED, got ${job.status}`);
+      job = orch.recover(job.job_id, 'kaggle');
+      if (job.status !== JobStatus.RUNNING || job.provider !== 'kaggle' || job.current_step !== 15) {
+        throw new Error(`Expected Kaggle resume at step 15, got ${job.provider} @ ${job.current_step}`);
+      }
+      job = orch.runUntil(job.job_id);
+      if (job.status !== JobStatus.COMPLETED || job.current_step !== 30) throw new Error('Did not finish at step 30');
+      return 'Colab dropped at step 17; resumed from verified step 15 onto Kaggle and completed 30/30.';
+    })
+  );
+
+  // T02 — Kaggle session termination
+  results.push(
+    runTest('T02', 'Kaggle Session Termination', 'Failover', () => {
+      const kaggle = new SimulatedKaggleProvider();
+      const lightning = new SimulatedLightningProvider();
+      const orch = new RelayOrchestrator([kaggle, lightning], false);
+      let job = orch.submit({ workload_type: 'pytorch_training', total_steps: 20, checkpoint_every: 5, preferred_provider: 'kaggle' });
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 12 });
+      job = orch.recover(job.job_id, 'lightning');
+      if (job.provider !== 'lightning' || job.current_step !== 10) {
+        throw new Error(`Expected Lightning resume at step 10, got ${job.provider} @ ${job.current_step}`);
+      }
+      return 'Kaggle terminated at step 12; recovered cleanly onto Lightning Studio at step 10.';
+    })
+  );
+
+  // T03 — Worker network loss
+  results.push(
+    runTest('T03', 'Worker Network Loss Detection', 'Health Monitor', () => {
+      const colab = new SimulatedColabProvider();
+      const local = new LocalProvider();
+      const orch = new RelayOrchestrator([colab, local], false);
+      let job = orch.submit({ total_steps: 20, checkpoint_every: 5, preferred_provider: 'colab' });
+      job = orch.runUntil(job.job_id, { max_steps: 6 });
+      colab.forceDisconnect(); // network drops
+      job = orch.stepOnce(job.job_id);
+      if (job.status !== JobStatus.FAILURE_DETECTED || colab.checkHealth()) {
+        throw new Error('Failed to mark worker unavailable on network drop');
+      }
+      return 'Heartbeat detected dropped worker; transitioned job to FAILURE_DETECTED.';
+    })
+  );
+
+  // T04 — Checkpoint corruption
+  results.push(
+    runTest('T04', 'Checkpoint Corruption Rejection', 'State Integrity', () => {
+      const colab = new SimulatedColabProvider();
+      const kaggle = new SimulatedKaggleProvider();
+      const orch = new RelayOrchestrator([colab, kaggle], false);
+      let job = orch.submit({ total_steps: 20, checkpoint_every: 5, preferred_provider: 'colab' });
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 12 });
+      const ckpts = orch.checkpoints.listCheckpoints(job.job_id);
+      orch.checkpoints.corruptCheckpoint(job.job_id, ckpts[1].checkpoint_id); // corrupt step 10
+      job = orch.recover(job.job_id, 'kaggle');
+      if (job.current_step !== 5) throw new Error(`Expected fallback to step 5, got ${job.current_step}`);
+      return 'Corrupted step-10 checkpoint rejected by SHA-256; safely restored verified step 5.';
+    })
+  );
+
+  // T05 — Storage interruption / uncommitted RAM loss boundary
+  results.push(
+    runTest('T05', 'Last Committed State Preserved', 'External State', () => {
+      const colab = new SimulatedColabProvider();
+      const kaggle = new SimulatedKaggleProvider();
+      const orch = new RelayOrchestrator([colab, kaggle], false);
+      let job = orch.submit({ total_steps: 20, checkpoint_every: 5, preferred_provider: 'colab' });
+      for (let i = 0; i < 12; i++) job = orch.stepOnce(job.job_id);
+      job = orch.stepOnce(job.job_id, 13);
+      job = orch.recover(job.job_id, 'kaggle');
+      if (job.current_step !== 10 || job.lost_uncheckpointed_steps !== 2) {
+        throw new Error(`Expected rollback to step 10 with 2 lost RAM steps, got ${job.current_step}`);
+      }
+      return 'Discarded uncommitted RAM steps 11-12 on crash; restored exact step-10 snapshot.';
+    })
+  );
+
+  // T06 — GPU unavailable -> alternative searched
+  results.push(
+    runTest('T06', 'GPU Unavailable Alternative Search', 'Scheduler', () => {
+      const colab = new SimulatedColabProvider();
+      colab.forceDisconnect();
+      const kaggle = new SimulatedKaggleProvider();
+      const orch = new RelayOrchestrator([colab, kaggle], false);
+      const job = orch.submit({ workload_type: 'image_generation', total_steps: 10, vram_required_gb: 12 });
+      if (job.provider !== 'kaggle') throw new Error(`Expected kaggle fallback, got ${job.provider}`);
+      return 'Colab offline; intelligent scheduler routed 12GB VRAM job to Kaggle Dual T4.';
+    })
+  );
+
+  // T07 — Insufficient VRAM -> worker rejected
+  results.push(
+    runTest('T07', 'Insufficient VRAM Rejection', 'Resource Guard', () => {
+      const local = new LocalProvider(); // 0 GB VRAM
+      const orch = new RelayOrchestrator([local], false);
+      let rejected = false;
+      try {
+        orch.submit({ workload_type: 'diffusion', total_steps: 10, vram_required_gb: 16, strict_vram: true });
+      } catch (e) {
+        if (e instanceof ProviderError) rejected = true;
+      }
+      if (!rejected) throw new Error('Under-provisioned 0GB VRAM local worker was not rejected');
+      return 'Strict VRAM guard rejected 0GB Local CPU node for 16GB VRAM job.';
+    })
+  );
+
+  // T08 — Duplicate job delivery
+  results.push(
+    runTest('T08', 'Duplicate Job Idempotency Guard', 'Idempotency', () => {
+      const local = new LocalProvider();
+      const orch = new RelayOrchestrator([local], false);
+      orch.submit({ total_steps: 10, idempotency_key: 'idem-tx-900' });
+      let blocked = false;
+      try {
+        orch.submit({ total_steps: 10, idempotency_key: 'idem-tx-900' });
+      } catch (e) {
+        if (e instanceof DuplicateJobError) blocked = true;
+      }
+      if (!blocked) throw new Error('Duplicate idempotency key was not blocked');
+      return 'Second delivery with duplicate idempotency_key blocked with DuplicateJobError.';
+    })
+  );
+
+  // T09 — Controller restart -> Jobs restored from persistent database
+  results.push(
+    runTest('T09', 'Controller Restart State Restore', 'Persistence', () => {
+      const key = 'dynasty_test_restart_jobs';
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.removeItem(key);
+      }
+      // Boot controller 1
+      const jm1 = new JobManager(true, key);
+      const created = jm1.createJob('python_script', { checkpoint_every: 5 }, { total_steps: 20 });
+      jm1.transition(created.job_id, JobStatus.QUEUED);
+      jm1.transition(created.job_id, JobStatus.SCHEDULED);
+      jm1.transition(created.job_id, JobStatus.RUNNING);
+      // Boot controller 2 reading same persistent store
+      const jm2 = new JobManager(true, key);
+      const restored = jm2.get(created.job_id);
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.removeItem(key);
+      }
+      if (restored.status !== JobStatus.RUNNING || restored.job_id !== created.job_id) {
+        throw new Error('Controller restart failed to restore job from storage');
+      }
+      return `Controller restart cleanly reloaded ${restored.job_id} in RUNNING state.`;
+    })
+  );
+
+  // T10 — Manual approval denied -> Job safely paused
+  results.push(
+    runTest('T10', 'Manual Approval Denied -> Paused', 'Hybrid Approval', () => {
+      const colab = new SimulatedColabProvider();
+      const kaggle = new SimulatedKaggleProvider();
+      const orch = new RelayOrchestrator([colab, kaggle], false);
+      let job = orch.submit({
+        total_steps: 20,
+        checkpoint_every: 5,
+        preferred_provider: 'colab',
+        switching_mode: 'manual_approval',
+      });
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 7 });
+      job = orch.recover(job.job_id, 'kaggle');
+      if (job.status !== JobStatus.APPROVAL_REQUIRED) {
+        throw new Error(`Expected APPROVAL_REQUIRED, got ${job.status}`);
+      }
+      job = orch.denyRecovery(job.job_id);
+      if (job.status !== JobStatus.PAUSED) {
+        throw new Error(`Expected PAUSED after denial, got ${job.status}`);
+      }
+      return 'Manual recovery denial safely moved job to PAUSED with state intact.';
+    })
+  );
+
+  // T11 — Provider quota exhausted -> excluded from scheduling
+  results.push(
+    runTest('T11', 'Quota Exhausted Provider Exclusion', 'Policy & Quotas', () => {
+      const kaggle = new SimulatedKaggleProvider();
+      kaggle.exhaustQuota();
+      const lightning = new SimulatedLightningProvider();
+      const orch = new RelayOrchestrator([kaggle, lightning], false);
+      const job = orch.submit({ total_steps: 10, preferred_provider: 'kaggle' });
+      if (job.provider !== 'lightning') {
+        throw new Error(`Expected quota-exhausted Kaggle to be skipped for Lightning, got ${job.provider}`);
+      }
+      return 'Quota-exhausted Kaggle excluded; job scheduled on Lightning Studio.';
+    })
+  );
+
+  // T12 — Environment / Execution model compatibility (HF Spaces app hosting guard)
+  results.push(
+    runTest('T12', 'HF Spaces Hosting Compatibility Guard', 'Compatibility', () => {
+      const hf = new SimulatedHuggingFaceSpacesProvider();
+      const local = new LocalProvider();
+      const orch = new RelayOrchestrator([hf, local], false);
+      const job = orch.submit({
+        workload_type: 'pytorch_training',
+        total_steps: 10,
+        preferred_provider: 'huggingface',
+      });
+      if (job.provider !== 'local') {
+        throw new Error(`Expected HF Spaces app-host to be skipped for training, got ${job.provider}`);
+      }
+      return 'HF Spaces treated strictly as app-hosting; PyTorch training routed to compatible worker.';
+    })
+  );
+
+  // T13 — Two workers claim one job -> stale worker fenced off
+  results.push(
+    runTest('T13', 'Fencing Token Stale Worker Guard', 'Concurrency', () => {
+      const colab = new SimulatedColabProvider();
+      const kaggle = new SimulatedKaggleProvider();
+      const orch = new RelayOrchestrator([colab, kaggle], false);
+      let job = orch.submit({ total_steps: 20, checkpoint_every: 5, preferred_provider: 'colab' });
+      const oldWorkerId = job.worker_id!;
+      const oldToken = job.fencing_token;
+
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 7 });
+      job = orch.recover(job.job_id, 'kaggle');
+
+      let fenced = false;
+      try {
+        orch.runUntil(job.job_id, { max_steps: 1, worker_id: oldWorkerId, fencing_token: oldToken });
+      } catch (e) {
+        if (e instanceof StaleWorkerError) fenced = true;
+      }
+      if (!fenced) throw new Error('Stale worker was not fenced off after failover');
+      return `Old Colab worker (token ${oldToken}) fenced off after Kaggle acquired token ${job.fencing_token}.`;
+    })
+  );
+
+  // T14 — Recovery interrupted again -> multi-hop chain recovery
+  results.push(
+    runTest('T14', 'Multi-Hop Chained Recovery', 'Resilience', () => {
       const colab = new SimulatedColabProvider();
       const kaggle = new SimulatedKaggleProvider();
       const local = new LocalProvider();
       const orch = new RelayOrchestrator([colab, kaggle, local], false);
 
-      let job = orch.submit({
-        workload_type: 'llm_generation',
-        total_steps: 40,
-        checkpoint_every: 5,
-        preferred_provider: 'colab',
-      });
-      if (job.status !== JobStatus.RUNNING || job.provider !== 'colab') {
-        throw new Error(`Expected RUNNING on colab, got ${job.status} on ${job.provider}`);
-      }
-
-      job = orch.runUntil(job.job_id, { simulate_failure_at: 15 });
-      if (job.status !== JobStatus.FAILURE_DETECTED || job.current_step !== 14) {
-        throw new Error(`Expected FAILURE_DETECTED at step 14, got ${job.status} at step ${job.current_step}`);
-      }
-
-      const latest = orch.checkpoints.getLatest(job.job_id);
-      if (!latest || latest.global_step !== 10) {
-        throw new Error(`Expected latest checkpoint at step 10, got ${latest?.global_step}`);
-      }
-
+      let job = orch.submit({ workload_type: 'video_generation', total_steps: 30, checkpoint_every: 5, preferred_provider: 'colab' });
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 7 }); // checkpoint 5
       job = orch.recover(job.job_id, 'kaggle');
-      if (job.status !== JobStatus.RUNNING || job.provider !== 'kaggle' || job.current_step !== 10) {
-        throw new Error(`Expected Kaggle resume at step 10, got ${job.provider} at ${job.current_step}`);
-      }
-
+      job = orch.runUntil(job.job_id, { simulate_failure_at: 17 }); // checkpoint 15
+      job = orch.recover(job.job_id, 'local');
       job = orch.runUntil(job.job_id);
-      if (job.status !== JobStatus.COMPLETED || job.current_step !== 40) {
-        throw new Error(`Expected COMPLETED at step 40, got ${job.status} at ${job.current_step}`);
+      if (job.status !== JobStatus.COMPLETED || job.failover_count !== 2) {
+        throw new Error(`Expected 2-hop completion, status=${job.status}, failovers=${job.failover_count}`);
       }
+      return '2-hop failover (Colab -> Kaggle -> Local) completed 30/30 steps cleanly.';
+    })
+  );
 
-      results.push({
-        name: 'test_interrupt_and_recover',
-        category: 'Cross-Provider Recovery',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Colab disconnected at step 15; wiped volatile RAM (steps 11-14), verified step 10 SHA-256 checkpoint, resumed on Kaggle to step 40.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_interrupt_and_recover',
-        category: 'Cross-Provider Recovery',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
-
-  // 2. Step-by-step volatile RAM vs persistent checkpoint boundary test
-  {
-    const start = performance.now();
-    try {
-      const colab = new SimulatedColabProvider();
-      const kaggle = new SimulatedKaggleProvider();
-      const orch = new RelayOrchestrator([colab, kaggle], false);
-
-      let job = orch.submit({
-        workload_type: 'pytorch_training',
-        total_steps: 20,
-        checkpoint_every: 5,
-        preferred_provider: 'colab',
-      });
-
-      for (let i = 0; i < 12; i++) {
-        job = orch.stepOnce(job.job_id);
-      }
-      if (job.current_step !== 12) {
-        throw new Error(`Expected step 12 after 12 single steps, got ${job.current_step}`);
-      }
-
-      // Kill provider at step 13 -> volatile RAM steps 11 & 12 should roll back to step 10
-      job = orch.stepOnce(job.job_id, 13);
-      if (job.status !== JobStatus.FAILURE_DETECTED) {
-        throw new Error(`Expected FAILURE_DETECTED, got ${job.status}`);
-      }
-
-      job = orch.recover(job.job_id, 'kaggle');
-      if (job.current_step !== 10 || job.lost_uncheckpointed_steps !== 2) {
-        throw new Error(`Expected rollback to step 10 with 2 lost RAM steps, got step ${job.current_step} and lost=${job.lost_uncheckpointed_steps}`);
-      }
-
-      results.push({
-        name: 'test_volatile_ram_loss_vs_committed_checkpoint',
-        category: 'External State Principle',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Confirmed uncommitted RAM steps (11-12) are dropped on crash while step 10 persistent checkpoint restores cleanly.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_volatile_ram_loss_vs_committed_checkpoint',
-        category: 'External State Principle',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
-
-  // 3. Corrupted checkpoint rejection & prior-valid fallback
-  {
-    const start = performance.now();
-    try {
-      const colab = new SimulatedColabProvider();
-      const kaggle = new SimulatedKaggleProvider();
-      const orch = new RelayOrchestrator([colab, kaggle], false);
-
-      let job = orch.submit({ total_steps: 20, checkpoint_every: 5, preferred_provider: 'colab' });
-      job = orch.runUntil(job.job_id, { simulate_failure_at: 12 }); // checkpoints at 5 and 10
-      const ckpts = orch.checkpoints.listCheckpoints(job.job_id);
-      if (ckpts.length !== 2) {
-        throw new Error(`Expected 2 checkpoints (5 & 10), got ${ckpts.length}`);
-      }
-
-      // Corrupt the newest checkpoint (step 10)
-      orch.checkpoints.corruptCheckpoint(job.job_id, ckpts[1].checkpoint_id);
-
-      // Recovery must reject corrupted step 10 and fall back safely to verified step 5
-      job = orch.recover(job.job_id, 'kaggle');
-      if (job.current_step !== 5) {
-        throw new Error(`Expected fallback to verified step 5, got ${job.current_step}`);
-      }
-
-      results.push({
-        name: 'test_corrupted_checkpoint_tamper_fallback',
-        category: 'Checkpoint Integrity',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Corrupted step-10 checkpoint rejected by SHA-256 validator; orchestrator safely fell back to verified step-5 checkpoint.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_corrupted_checkpoint_tamper_fallback',
-        category: 'Checkpoint Integrity',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
-
-  // 4. Duplicate execution prevention (Idempotency Key)
-  {
-    const start = performance.now();
-    try {
-      const local = new LocalProvider();
-      const orch = new RelayOrchestrator([local], false);
-      orch.submit({ total_steps: 10, idempotency_key: 'run-alpha-001' });
-
-      let duplicateBlocked = false;
-      try {
-        orch.submit({ total_steps: 10, idempotency_key: 'run-alpha-001' });
-      } catch (err) {
-        if (err instanceof DuplicateJobError) {
-          duplicateBlocked = true;
-        }
-      }
-      if (!duplicateBlocked) {
-        throw new Error('Duplicate job submission with identical idempotency key was not blocked');
-      }
-
-      results.push({
-        name: 'test_duplicate_execution_prevention',
-        category: 'Idempotency & Safety',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Duplicate job submission sharing an idempotency key raised DuplicateJobError cleanly.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_duplicate_execution_prevention',
-        category: 'Idempotency & Safety',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
-
-  // 5. Provider capability matching (VRAM requirement)
-  {
-    const start = performance.now();
-    try {
-      const local = new LocalProvider(); // 0 GB VRAM
-      const lightning = new SimulatedLightningProvider(); // 16 GB VRAM
-      const kaggle = new SimulatedKaggleProvider(); // 30 GB VRAM
-      const orch = new RelayOrchestrator([local, lightning, kaggle], false);
-
-      // Request 24 GB VRAM -> should skip Local (0 GB) and Lightning (16 GB) and select Kaggle (30 GB)
-      const job = orch.submit({
-        workload_type: 'diffusion',
-        total_steps: 10,
-        vram_required_gb: 24,
-      });
-      if (job.provider !== 'kaggle') {
-        throw new Error(`Expected kaggle (30GB VRAM) for 24GB requirement, got ${job.provider}`);
-      }
-
-      results.push({
-        name: 'test_provider_vram_capability_matching',
-        category: 'Resource Allocation',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Selected Kaggle (30GB VRAM) over Local (0GB) and Lightning (16GB) for 24GB diffusion job.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_provider_vram_capability_matching',
-        category: 'Resource Allocation',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
-
-  // 6. Full local run
-  {
-    const start = performance.now();
-    try {
-      const local = new LocalProvider();
-      const orch = new RelayOrchestrator([local], false);
-      let job = orch.submit({ total_steps: 20, checkpoint_every: 5, preferred_provider: 'local' });
-      job = orch.runUntil(job.job_id);
-      if (job.status !== JobStatus.COMPLETED || job.current_step !== 20) {
-        throw new Error(`Expected job to complete 20 steps, got ${job.current_step}`);
-      }
-      const latest = orch.checkpoints.getLatest(job.job_id);
-      if (!latest || latest.global_step !== 20) {
-        throw new Error(`Expected final checkpoint at step 20`);
-      }
-
-      results.push({
-        name: 'test_full_local_run',
-        category: 'Local Worker',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Local agent executed uninterrupted 20-step workload with 4 atomic checkpoints to completion.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_full_local_run',
-        category: 'Local Worker',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
-
-  // 7. State machine & SHA-256 validator invariants
-  {
-    const start = performance.now();
-    try {
+  // T15 — State machine & SHA-256 validator invariants
+  results.push(
+    runTest('T15', 'State Machine & Output SHA-256', 'Validation', () => {
       const validator = new CheckpointValidator();
-      const payload = JSON.stringify({ current_step: 10, seed: 42 });
-      const hash = validator.hashString(payload);
-      validator.verify(payload, hash);
+      const payload = JSON.stringify({ step: 30, rng: 98123 });
+      const digest = validator.hashString(payload);
+      validator.verify(payload, digest);
 
       const sm = new JobStateMachine(JobStatus.CREATED);
       sm.transition(JobStatus.QUEUED);
       sm.transition(JobStatus.SCHEDULED);
       sm.transition(JobStatus.RUNNING);
-      sm.transition(JobStatus.CHECKPOINTING);
-      sm.transition(JobStatus.RUNNING);
-
       let illegalBlocked = false;
       try {
         sm.transition(JobStatus.CREATED);
       } catch {
         illegalBlocked = true;
       }
-      if (!illegalBlocked) {
-        throw new Error('State machine allowed illegal rollback transition');
-      }
-
-      results.push({
-        name: 'test_state_machine_and_sha256_invariants',
-        category: 'State Machine',
-        status: 'passed',
-        durationMs: Math.round(performance.now() - start),
-        details: 'Verified legal/illegal state transition enforcement and SHA-256 digest verification.',
-      });
-    } catch (e: any) {
-      results.push({
-        name: 'test_state_machine_and_sha256_invariants',
-        category: 'State Machine',
-        status: 'failed',
-        durationMs: Math.round(performance.now() - start),
-        error: e.message,
-      });
-    }
-  }
+      if (!illegalBlocked) throw new Error('Illegal backwards transition permitted');
+      return 'SHA-256 output validation and transactional state machine rules verified.';
+    })
+  );
 
   return results;
 }

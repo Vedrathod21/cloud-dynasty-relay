@@ -1,11 +1,58 @@
-import { Job, JobHistoryEntry, JobStatus } from '../types/relay';
-import { DuplicateJobError, RelayError } from './exceptions';
+import { Job, JobHistoryEntry, JobStatus, SwitchingMode } from '../types/relay';
+import { DuplicateJobError, RelayError, StaleWorkerError } from './exceptions';
 import { JobStateMachine } from './state_machine';
 
 export class JobManager {
   private jobs: Map<string, Job> = new Map();
   private machines: Map<string, JobStateMachine> = new Map();
   private idempotency: Map<string, string> = new Map();
+  private persistEnabled: boolean;
+  private storageKey: string;
+
+  constructor(persistEnabled = true, storageKey = 'dynasty_relay_jobs_v1') {
+    this.persistEnabled = persistEnabled;
+    this.storageKey = storageKey;
+    if (this.persistEnabled) {
+      this.loadFromStorage();
+    }
+  }
+
+  private loadFromStorage() {
+    if (!this.persistEnabled) return;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        const raw = localStorage.getItem(this.storageKey);
+        if (raw) {
+          const parsed: { jobs: [string, Job][]; idempotency: [string, string][] } = JSON.parse(raw);
+          this.jobs = new Map(parsed.jobs || []);
+          this.idempotency = new Map(parsed.idempotency || []);
+          this.machines = new Map();
+          for (const [id, job] of this.jobs.entries()) {
+            this.machines.set(id, new JobStateMachine(job.status));
+          }
+        }
+      }
+    } catch (e) {
+      console.warn('Could not restore JobManager from storage', e);
+    }
+  }
+
+  private persist() {
+    if (!this.persistEnabled) return;
+    try {
+      if (typeof window !== 'undefined' && window.localStorage) {
+        localStorage.setItem(
+          this.storageKey,
+          JSON.stringify({
+            jobs: Array.from(this.jobs.entries()),
+            idempotency: Array.from(this.idempotency.entries()),
+          })
+        );
+      }
+    } catch (e) {
+      console.warn('Could not persist JobManager', e);
+    }
+  }
 
   createJob(
     workload_type: string,
@@ -15,6 +62,7 @@ export class JobManager {
       total_steps?: number;
       vram_required_gb?: number;
       auto_failover?: boolean;
+      switching_mode?: SwitchingMode;
     } = {}
   ): Job {
     const {
@@ -22,12 +70,15 @@ export class JobManager {
       total_steps = 100,
       vram_required_gb = 0,
       auto_failover = true,
+      switching_mode = auto_failover ? 'hybrid_auto' : 'manual_approval',
     } = options;
 
     if (idempotency_key && this.idempotency.has(idempotency_key)) {
       const existingId = this.idempotency.get(idempotency_key)!;
       const existing = this.jobs.get(existingId)!;
-      throw new DuplicateJobError(`Idempotency key '${idempotency_key}' already used by job ${existing.job_id}`);
+      throw new DuplicateJobError(
+        `Idempotency key '${idempotency_key}' already used by job ${existing.job_id}`
+      );
     }
 
     const job_id = `JOB_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
@@ -40,13 +91,17 @@ export class JobManager {
       status: JobStatus.CREATED,
       provider: null,
       worker_id: null,
+      fencing_token: 0,
       current_step: 0,
       total_steps,
       checkpoint_id: null,
       idempotency_key,
       vram_required_gb,
       auto_failover,
+      switching_mode,
+      pending_approval: null,
       failover_count: 0,
+      recovery_time_ms: 0,
       lost_uncheckpointed_steps: 0,
       last_output_preview: 'Initialized — awaiting worker dispatch',
       created_at: now,
@@ -69,7 +124,7 @@ export class JobManager {
     if (idempotency_key) {
       this.idempotency.set(idempotency_key, job_id);
     }
-
+    this.persist();
     return job;
   }
 
@@ -95,6 +150,7 @@ export class JobManager {
       ...event_kwargs,
     };
     job.history.push(entry);
+    this.persist();
     return job;
   }
 
@@ -121,6 +177,7 @@ export class JobManager {
       step,
       checkpoint_id,
     });
+    this.persist();
     return job;
   }
 
@@ -128,6 +185,7 @@ export class JobManager {
     const job = this.get(job_id);
     job.provider = provider;
     job.worker_id = worker_id;
+    job.fencing_token += 1;
     const now = new Date().toISOString();
     job.updated_at = now;
     job.history.push({
@@ -136,8 +194,24 @@ export class JobManager {
       status: job.status,
       provider,
       worker_id,
+      fencing_token: job.fencing_token,
     });
+    this.persist();
     return job;
+  }
+
+  validateWorkerLease(job_id: string, worker_id: string, fencing_token: number): void {
+    const job = this.get(job_id);
+    if (job.worker_id !== worker_id || job.fencing_token !== fencing_token) {
+      throw new StaleWorkerError(
+        `Stale worker '${worker_id}' (token ${fencing_token}) fenced off; active lease is '${job.worker_id}' (token ${job.fencing_token}).`
+      );
+    }
+  }
+
+  save(job: Job) {
+    this.jobs.set(job.job_id, job);
+    this.persist();
   }
 
   listJobs(): Job[] {
@@ -150,5 +224,6 @@ export class JobManager {
     this.jobs.clear();
     this.machines.clear();
     this.idempotency.clear();
+    this.persist();
   }
 }

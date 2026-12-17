@@ -36,3 +36,10 @@ export class DuplicateJobError extends RelayError {
     this.name = 'DuplicateJobError';
   }
 }
+
+export class StaleWorkerError extends RelayError {
+  constructor(message: string) {
+    super(message);
+    this.name = 'StaleWorkerError';
+  }
+}

@@ -99,6 +99,7 @@ export class CheckpointManager {
       global_step,
       framework,
       checkpoint_version: 1,
+      size_bytes: rawState.length,
       integrity: {
         algorithm: 'sha256',
         hash: digest,
