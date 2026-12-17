@@ -1,0 +1,5 @@
+{
+  "name": "Cloud Dynasty Free-Tier Relay",
+  "description": "Checkpoint-based recovery and hybrid failover system for interrupted AI and compute jobs across free-tier providers.",
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

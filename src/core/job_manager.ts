@@ -1,0 +1,130 @@
+import { Job, JobHistoryEntry, JobStatus } from '../types/relay';
+import { DuplicateJobError, RelayError } from './exceptions';
+import { JobStateMachine } from './state_machine';
+
+export class JobManager {
+  private jobs: Map<string, Job> = new Map();
+  private machines: Map<string, JobStateMachine> = new Map();
+  private idempotency: Map<string, string> = new Map();
+
+  createJob(
+    workload_type: string,
+    config: Record<string, any>,
+    options: {
+      idempotency_key?: string;
+      total_steps?: number;
+    } = {}
+  ): Job {
+    const { idempotency_key, total_steps = 100 } = options;
+
+    if (idempotency_key && this.idempotency.has(idempotency_key)) {
+      const existingId = this.idempotency.get(idempotency_key)!;
+      const existing = this.jobs.get(existingId)!;
+      throw new DuplicateJobError(`Idempotency key already used by job ${existing.job_id}`);
+    }
+
+    const job_id = `JOB_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
+    const now = new Date().toISOString();
+
+    const job: Job = {
+      job_id,
+      workload_type,
+      config,
+      status: JobStatus.CREATED,
+      provider: null,
+      worker_id: null,
+      current_step: 0,
+      total_steps,
+      checkpoint_id: null,
+      created_at: now,
+      updated_at: now,
+      metadata: {},
+      history: [
+        {
+          event: 'created',
+          at: now,
+          status: JobStatus.CREATED,
+          workload_type,
+        },
+      ],
+    };
+
+    this.jobs.set(job_id, job);
+    this.machines.set(job_id, new JobStateMachine(JobStatus.CREATED));
+
+    if (idempotency_key) {
+      this.idempotency.set(idempotency_key, job_id);
+    }
+
+    return job;
+  }
+
+  get(job_id: string): Job {
+    const job = this.jobs.get(job_id);
+    if (!job) {
+      throw new RelayError(`Unknown job: ${job_id}`);
+    }
+    return job;
+  }
+
+  transition(job_id: string, new_status: JobStatus, event_kwargs: Record<string, any> = {}): Job {
+    const job = this.get(job_id);
+    const machine = this.machines.get(job_id)!;
+    machine.transition(new_status);
+    job.status = new_status;
+    const now = new Date().toISOString();
+    job.updated_at = now;
+    const entry: JobHistoryEntry = {
+      event: `transition_to_${new_status}`,
+      at: now,
+      status: new_status,
+      ...event_kwargs,
+    };
+    job.history.push(entry);
+    return job;
+  }
+
+  updateProgress(job_id: string, step: number, checkpoint_id?: string | null): Job {
+    const job = this.get(job_id);
+    job.current_step = step;
+    if (checkpoint_id) {
+      job.checkpoint_id = checkpoint_id;
+    }
+    const now = new Date().toISOString();
+    job.updated_at = now;
+    job.history.push({
+      event: 'progress',
+      at: now,
+      status: job.status,
+      step,
+      checkpoint_id,
+    });
+    return job;
+  }
+
+  assignProvider(job_id: string, provider: string, worker_id: string): Job {
+    const job = this.get(job_id);
+    job.provider = provider;
+    job.worker_id = worker_id;
+    const now = new Date().toISOString();
+    job.updated_at = now;
+    job.history.push({
+      event: 'provider_assigned',
+      at: now,
+      status: job.status,
+      provider,
+      worker_id,
+    });
+    return job;
+  }
+
+  listJobs(): Job[] {
+    return Array.from(this.jobs.values());
+  }
+
+  clear() {
+    this.jobs.clear();
+    this.machines.clear();
+    this.idempotency.clear();
+  }
+}
