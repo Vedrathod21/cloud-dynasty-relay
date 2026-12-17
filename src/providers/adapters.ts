@@ -69,13 +69,19 @@ export class SimulatedColabProvider extends SimulatedBase {
   getResources(): ResourceInfo {
     return {
       provider: 'colab',
+      display_name: 'Google Colab (Free Tier)',
       cpu_cores: 2,
-      ram_gb: 12.0,
-      gpu_name: 'Tesla T4 (simulated)',
+      ram_gb: 12.7,
+      gpu_name: 'NVIDIA Tesla T4',
       gpu_count: 1,
-      vram_gb: 16.0,
+      vram_gb: 15.0,
       available: this.alive,
-      notes: 'Simulated Colab Free Tier — max ~12h session, dynamic GPU quota',
+      session_limit_hours: 12,
+      weekly_quota_hours: null,
+      quota_used_hours: 2.4,
+      policy_compliant: true,
+      compliance_note: 'User-started notebook worker connected to external Drive/S3 checkpoint vault. No unattended CAPTCHA or idle bypass.',
+      notes: 'Dynamic GPU quota · ~90m idle / ~12h max session ceiling',
     };
   }
 }
@@ -88,13 +94,44 @@ export class SimulatedKaggleProvider extends SimulatedBase {
   getResources(): ResourceInfo {
     return {
       provider: 'kaggle',
+      display_name: 'Kaggle Notebooks (Free GPU)',
       cpu_cores: 4,
       ram_gb: 29.0,
-      gpu_name: 'Tesla T4 x2 (simulated)',
+      gpu_name: 'NVIDIA Tesla T4 x2',
       gpu_count: 2,
+      vram_gb: 30.0,
+      available: this.alive,
+      session_limit_hours: 12,
+      weekly_quota_hours: 30,
+      quota_used_hours: 6.5,
+      policy_compliant: true,
+      compliance_note: 'Permitted API/notebook execution within 30 GPU-h/week cap. No multi-account rotation.',
+      notes: '30 GPU-h/week quota · 12h interactive / 9h commit session cap',
+    };
+  }
+}
+
+export class SimulatedLightningProvider extends SimulatedBase {
+  constructor(failProbability = 0.0, maxStepsBeforeFail: number | null = null) {
+    super('lightning', failProbability, maxStepsBeforeFail);
+  }
+
+  getResources(): ResourceInfo {
+    return {
+      provider: 'lightning',
+      display_name: 'Lightning / HF Studio (Free Tier)',
+      cpu_cores: 4,
+      ram_gb: 16.0,
+      gpu_name: 'NVIDIA L4 / T4 (Free Credits)',
+      gpu_count: 1,
       vram_gb: 16.0,
       available: this.alive,
-      notes: 'Simulated Kaggle Free Tier — ~30 GPU-h/week quota, 12h session limit',
+      session_limit_hours: 4,
+      weekly_quota_hours: 22,
+      quota_used_hours: 3.0,
+      policy_compliant: true,
+      compliance_note: 'Operates within monthly free credit allocation via standard workspace SDK.',
+      notes: '22 GPU-h/month free credits · 4h continuous studio limit',
     };
   }
 }
@@ -103,34 +140,50 @@ export class LocalProvider extends ComputeProviderAdapter {
   name = 'local';
   private workers: Map<string, WorkerInfo> = new Map();
   private jobs: Map<string, string> = new Map();
+  alive = true;
 
   validateConnection(): boolean {
-    return true;
+    return this.alive;
   }
 
   getProviderInfo(): Record<string, any> {
     return {
       name: this.name,
-      platform: 'Browser/Web',
+      platform: 'Local / Self-Hosted Worker',
       type: 'local',
+      alive: this.alive,
     };
   }
 
   getResources(): ResourceInfo {
     return {
       provider: this.name,
+      display_name: 'Local PC / Fallback Worker',
       cpu_cores: 4,
       ram_gb: 8.0,
       gpu_name: null,
       gpu_count: 0,
       vram_gb: 0.0,
-      available: true,
-      notes: 'Local CPU worker agent (MVP)',
+      available: this.alive,
+      session_limit_hours: null,
+      weekly_quota_hours: null,
+      quota_used_hours: 0,
+      policy_compliant: true,
+      compliance_note: 'Self-hosted fallback node with zero session timeout or external quota restrictions.',
+      notes: 'Uncapped standby fallback · CPU/Local GPU execution',
     };
   }
 
   checkHealth(): boolean {
-    return true;
+    return this.alive;
+  }
+
+  forceDisconnect() {
+    this.alive = false;
+  }
+
+  revive() {
+    this.alive = true;
   }
 
   registerWorker(): WorkerInfo {

@@ -13,14 +13,21 @@ export class JobManager {
     options: {
       idempotency_key?: string;
       total_steps?: number;
+      vram_required_gb?: number;
+      auto_failover?: boolean;
     } = {}
   ): Job {
-    const { idempotency_key, total_steps = 100 } = options;
+    const {
+      idempotency_key,
+      total_steps = 100,
+      vram_required_gb = 0,
+      auto_failover = true,
+    } = options;
 
     if (idempotency_key && this.idempotency.has(idempotency_key)) {
       const existingId = this.idempotency.get(idempotency_key)!;
       const existing = this.jobs.get(existingId)!;
-      throw new DuplicateJobError(`Idempotency key already used by job ${existing.job_id}`);
+      throw new DuplicateJobError(`Idempotency key '${idempotency_key}' already used by job ${existing.job_id}`);
     }
 
     const job_id = `JOB_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
@@ -36,6 +43,12 @@ export class JobManager {
       current_step: 0,
       total_steps,
       checkpoint_id: null,
+      idempotency_key,
+      vram_required_gb,
+      auto_failover,
+      failover_count: 0,
+      lost_uncheckpointed_steps: 0,
+      last_output_preview: 'Initialized — awaiting worker dispatch',
       created_at: now,
       updated_at: now,
       metadata: {},
@@ -45,6 +58,7 @@ export class JobManager {
           at: now,
           status: JobStatus.CREATED,
           workload_type,
+          idempotency_key,
         },
       ],
     };
@@ -84,11 +98,19 @@ export class JobManager {
     return job;
   }
 
-  updateProgress(job_id: string, step: number, checkpoint_id?: string | null): Job {
+  updateProgress(
+    job_id: string,
+    step: number,
+    checkpoint_id?: string | null,
+    outputPreview?: string
+  ): Job {
     const job = this.get(job_id);
     job.current_step = step;
     if (checkpoint_id) {
       job.checkpoint_id = checkpoint_id;
+    }
+    if (outputPreview !== undefined) {
+      job.last_output_preview = outputPreview;
     }
     const now = new Date().toISOString();
     job.updated_at = now;
@@ -119,7 +141,9 @@ export class JobManager {
   }
 
   listJobs(): Job[] {
-    return Array.from(this.jobs.values());
+    return Array.from(this.jobs.values()).sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+    );
   }
 
   clear() {
