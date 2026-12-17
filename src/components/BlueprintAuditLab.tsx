@@ -10,6 +10,8 @@ import {
   Scale,
   Download,
   Building2,
+  Printer,
+  CheckSquare,
 } from 'lucide-react';
 import { RelayOrchestrator } from '../core/orchestrator';
 import {
@@ -273,6 +275,58 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
     downloadFile('cloud-dynasty-relay-audit-report.json', JSON.stringify(payload, null, 2), 'application/json');
   };
 
+  const exportAuditHtml = () => {
+    const passedQa = testResults.filter((t) => t.status === 'passed').length;
+    const html = `<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Cloud Dynasty Free-Tier Relay — Technical &amp; Audit Specification</title>
+<style>
+  body { font-family: system-ui, -apple-system, sans-serif; color: #0f172a; max-width: 960px; margin: 40px auto; padding: 0 24px; line-height: 1.5; }
+  h1, h2 { border-bottom: 1px solid #cbd5e1; padding-bottom: 6px; }
+  table { width: 100%; border-collapse: collapse; margin: 16px 0; font-size: 13px; }
+  th, td { border: 1px solid #cbd5e1; padding: 8px; text-align: left; }
+  th { background: #f1f5f9; }
+  code { background: #f1f5f9; padding: 2px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+  <h1>Cloud Dynasty Free-Tier Relay — Technical &amp; Audit Report</h1>
+  <p><strong>Generated:</strong> ${new Date().toISOString()}</p>
+  <p><strong>Engineering Principle:</strong> Persistent checkpoint recovery with SHA-256 verification and environment reconstruction (never live GPU RAM process migration).</p>
+  <h2>Simulation Scenario Lab (Measured Orchestrator Runs)</h2>
+  <table>
+    <thead><tr><th>ID</th><th>Scenario</th><th>Hops</th><th>Committed</th><th>Lost RAM</th><th>Recovery</th><th>Final Node</th><th>Status</th></tr></thead>
+    <tbody>
+      ${scenarios
+        .map(
+          (s) =>
+            `<tr><td>${s.id}</td><td>${s.label}</td><td>${s.hops}</td><td>${s.committedSteps}</td><td>${s.lostRamSteps}</td><td>${s.recoveryMs}ms</td><td>${s.finalProvider}</td><td>${s.finalStatus}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+  <h2>QA Verification Suite (${passedQa}/${testResults.length} Passing)</h2>
+  <ul>
+    ${testResults.map((t) => `<li><strong>${t.id}</strong> (${t.status.toUpperCase()}): ${t.name} — ${t.durationMs}ms</li>`).join('')}
+  </ul>
+  <h2>Free-Tier Terms &amp; Compliance Matrix</h2>
+  <table>
+    <thead><tr><th>Provider</th><th>Role</th><th>Free Limits</th><th>Prohibited</th><th>Permitted Sync Path</th></tr></thead>
+    <tbody>
+      ${termsMatrix
+        .map(
+          (r) => `<tr><td>${r.provider}</td><td>${r.role}</td><td>${r.limits}</td><td>${r.prohibited}</td><td>${r.permitted}</td></tr>`
+        )
+        .join('')}
+    </tbody>
+  </table>
+</body>
+</html>`;
+    downloadFile('cloud-dynasty-relay-audit-report.html', html, 'text/html;charset=utf-8');
+  };
+
   const auditFindings = [
     {
       severity: 'PASSED',
@@ -339,27 +393,46 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
     },
   ];
 
-  const governanceUnits = [
+  const engineeringSquads = [
     {
-      unit: 'Distributed Orchestration & Control',
-      responsibility: '19-state job lifecycle, idempotency deduplication, monotonic fencing leases, and hybrid approval gate.',
-      verificationGate: 'T07, T09, T10, T13, T15',
+      squad: 'Squad 01 · Intelligent Provider Relay',
+      responsibility: 'Provider health checks, disconnect detection, and resource capability matching.',
+      verificationGate: 'T01, T02, T05, T06',
     },
     {
-      unit: 'State & Checkpoint Integrity Lab',
-      responsibility: 'Deterministic key-sorted serialization, atomic latest-pointer commits, SHA-256 verification, and tamper fallback.',
+      squad: 'Squad 02 · Checkpoint & State Recovery',
+      responsibility: 'Automatic state serialization, RNG/optimizer capture, and verified checkpoint resumption.',
       verificationGate: 'T03, T04, T15',
     },
     {
-      unit: 'Free-Tier Terms & Compliance Audit',
-      responsibility: 'HF Spaces app-hosting guard, quota exhaustion exclusion, strict VRAM matching, and zero evasion enforcement.',
-      verificationGate: 'T05, T06, T11, T12',
+      squad: 'Squad 03 · Distributed Job Orchestration',
+      responsibility: '19-state job lifecycle, idempotency deduplication, monotonic fencing leases, and hybrid approval gate.',
+      verificationGate: 'T07, T09, T10, T13',
     },
     {
-      unit: 'Recovery & Multi-Hop Resilience Lab',
-      responsibility: 'Cross-provider failover (Colab -> Kaggle -> Lightning -> Local) restoring exact RNG, optimizer, and latent state.',
-      verificationGate: 'T01, T02, T08, T14',
+      squad: 'Squad 04 · Persistent Storage & Data Protection',
+      responsibility: 'External state persistence, atomic latest-pointer commits, and SHA-256 tamper rejection.',
+      verificationGate: 'T03, T09, T15',
     },
+    {
+      squad: 'Squad 05 · Free-Tier Intelligence & Optimization',
+      responsibility: 'Weekly/session quota enforcement, HF Spaces app-hosting guard, and policy compliance.',
+      verificationGate: 'T11, T12',
+    },
+    {
+      squad: 'Squad 06 · Generation Continuity & Compatibility',
+      responsibility: 'Deterministic restoration across 7 workload types (LLM, SDXL, Video, PyTorch, LoRA, Python, Data).',
+      verificationGate: 'T04, T08, T14',
+    },
+  ];
+
+  const passedQaCount = testResults.filter((t) => t.status === 'passed').length;
+  const qualityGateRows = [
+    { dimension: 'Architecture & Failover Logic', evaluation: 'Approved', note: '4-layer plane separation + 19-state lifecycle' },
+    { dimension: 'QA Suite (T01–T15)', evaluation: testResults.length > 0 && passedQaCount === testResults.length ? 'Passed' : 'Pending', note: `${passedQaCount}/${testResults.length} automated assertions passing` },
+    { dimension: 'Security & Integrity', evaluation: 'Audited', note: 'SHA-256 payload digest + monotonic fencing leases' },
+    { dimension: 'Free-Tier Policy Compliance', evaluation: 'Audited', note: 'HF Spaces app-hosting guard; zero automation evasion' },
+    { dimension: 'Remote Worker Scope', evaluation: 'Simulated Browser', note: 'Live remote notebooks connect via external Drive/S3 worker hook' },
   ];
 
   return (
@@ -476,11 +549,25 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
               Export Markdown
             </button>
             <button
+              onClick={exportAuditHtml}
+              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-emerald-400" />
+              Export HTML
+            </button>
+            <button
               onClick={exportAuditJson}
               className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
             >
               <Download className="w-3.5 h-3.5 text-sky-400" />
               Export JSON
+            </button>
+            <button
+              onClick={() => window.print()}
+              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Printer className="w-3.5 h-3.5 text-slate-300" />
+              Print / PDF
             </button>
             <button
               disabled={runningScenarios}
@@ -577,24 +664,54 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
         )}
       </div>
 
-      {/* System Governance & Verification Ownership */}
-      <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-        <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
-          <Building2 className="w-4 h-4 text-[#c8a96b]" />
-          <h2 className="font-dynasty text-sm font-bold text-slate-100">
-            Relay Engineering Divisions & Verification Mapping
-          </h2>
-        </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          {governanceUnits.map((g) => (
-            <div key={g.unit} className="bg-slate-900/50 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold text-slate-100">{g.unit}</span>
-                <span className="text-[11px] font-mono text-[#c8a96b] tabular-nums">{g.verificationGate}</span>
+      {/* Specialized Engineering Squads (Squad 01-06) & Quality Gate */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div className="lg:col-span-7 bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+          <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
+            <Building2 className="w-4 h-4 text-[#c8a96b]" />
+            <h2 className="font-dynasty text-sm font-bold text-slate-100">
+              Six Specialized Engineering Squads (Ownership &amp; Tests)
+            </h2>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {engineeringSquads.map((g) => (
+              <div key={g.squad} className="bg-slate-900/50 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-xs font-bold text-slate-100">{g.squad}</span>
+                  <span className="text-[11px] font-mono text-[#c8a96b] tabular-nums shrink-0">{g.verificationGate}</span>
+                </div>
+                <p className="text-[11px] text-slate-400 leading-relaxed">{g.responsibility}</p>
               </div>
-              <p className="text-[11px] text-slate-400 leading-relaxed">{g.responsibility}</p>
-            </div>
-          ))}
+            ))}
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+          <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
+            <CheckSquare className="w-4 h-4 text-emerald-400" />
+            <h2 className="font-dynasty text-sm font-bold text-slate-100">
+              Delivery Quality Gate Evaluation
+            </h2>
+          </div>
+          <div className="divide-y divide-slate-800/70 text-xs">
+            {qualityGateRows.map((row) => (
+              <div key={row.dimension} className="py-2.5 flex items-start justify-between gap-3">
+                <div>
+                  <div className="font-semibold text-slate-200">{row.dimension}</div>
+                  <div className="text-[11px] text-slate-400 mt-0.5">{row.note}</div>
+                </div>
+                <span
+                  className={`text-[10px] font-mono px-2 py-0.5 rounded shrink-0 border ${
+                    row.evaluation === 'Simulated Browser'
+                      ? 'bg-amber-950 text-amber-300 border-amber-800'
+                      : 'bg-emerald-950 text-emerald-300 border-emerald-800'
+                  }`}
+                >
+                  {row.evaluation}
+                </span>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
 
