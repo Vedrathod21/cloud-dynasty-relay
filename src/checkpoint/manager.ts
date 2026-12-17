@@ -76,10 +76,35 @@ export class CheckpointManager {
         ? 'pytorch'
         : workload_type === 'llm_generation'
         ? 'transformers'
-        : workload_type === 'diffusion'
+        : workload_type === 'image_generation' || workload_type === 'diffusion'
         ? 'diffusers'
+        : workload_type === 'video_generation'
+        ? 'diffusers-video'
+        : workload_type === 'finetuning'
+        ? 'peft-lora'
+        : workload_type === 'data_processing'
+        ? 'pyarrow-pandas'
+        : workload_type === 'python_script'
+        ? 'python-runtime'
         : 'generic');
-    const metadata = options.metadata || {};
+    const envDependencies: Record<string, string[]> = {
+      pytorch: ['torch>=2.3', 'safetensors>=0.4', 'numpy>=1.26'],
+      transformers: ['torch>=2.3', 'transformers>=4.44', 'accelerate>=0.33'],
+      diffusers: ['torch>=2.3', 'diffusers>=0.30', 'safetensors>=0.4'],
+      'diffusers-video': ['torch>=2.3', 'diffusers>=0.30', 'imageio-ffmpeg>=0.5'],
+      'peft-lora': ['torch>=2.3', 'peft>=0.12', 'bitsandbytes>=0.43'],
+      'pyarrow-pandas': ['pyarrow>=17.0', 'pandas>=2.2'],
+      'python-runtime': ['python>=3.11', 'pydantic>=2.8'],
+      generic: ['python>=3.11'],
+    };
+    const metadata = {
+      environment: {
+        python: '3.11',
+        framework,
+        packages: envDependencies[framework] || envDependencies.generic,
+      },
+      ...(options.metadata || {}),
+    };
 
     const checkpoint_id = `CKPT_${Math.random().toString(36).substring(2, 10).toUpperCase()}`;
     const rawState = this.serializer.serialize(state);

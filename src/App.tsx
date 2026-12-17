@@ -1701,6 +1701,13 @@ export default function App() {
                   <span className="text-slate-500">Provider / Framework / Size:</span>{' '}
                   {inspectedCkpt.manifest.provider} / {inspectedCkpt.manifest.framework} / {inspectedCkpt.manifest.size_bytes}B
                 </p>
+                {inspectedCkpt.manifest.metadata?.environment && (
+                  <p>
+                    <span className="text-slate-500">Environment Reconstruction:</span>{' '}
+                    Python {inspectedCkpt.manifest.metadata.environment.python} ·{' '}
+                    {(inspectedCkpt.manifest.metadata.environment.packages || []).join(', ')}
+                  </p>
+                )}
                 <p>
                   <span className="text-slate-500">SHA-256 Digest:</span>{' '}
                   <span className="text-emerald-400 break-all">{inspectedCkpt.manifest.integrity.hash}</span>
