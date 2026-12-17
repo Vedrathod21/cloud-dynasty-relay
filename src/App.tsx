@@ -132,7 +132,7 @@ export default function App() {
 
   const [inspectedCkpt, setInspectedCkpt] = useState<{ manifest: CheckpointManifest; state: any } | null>(null);
 
-  const logsEndRef = useRef<HTMLDivElement>(null);
+  const logsContainerRef = useRef<HTMLDivElement>(null);
   const abortRunRef = useRef(false);
 
   const addLog = (text: string, type: 'info' | 'warn' | 'success' | 'error' = 'info') => {
@@ -141,7 +141,9 @@ export default function App() {
   };
 
   useEffect(() => {
-    logsEndRef.current?.scrollIntoView({ behavior: 'smooth' });
+    if (logsContainerRef.current) {
+      logsContainerRef.current.scrollTop = logsContainerRef.current.scrollHeight;
+    }
   }, [logs]);
 
   useEffect(() => {
@@ -445,10 +447,14 @@ export default function App() {
     }
   };
 
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopiedHash(text);
-    setTimeout(() => setCopiedHash(null), 2000);
+  const copyToClipboard = async (text: string) => {
+    try {
+      await navigator.clipboard?.writeText(text);
+      setCopiedHash(text);
+      setTimeout(() => setCopiedHash(null), 2000);
+    } catch {
+      addLog('Clipboard access blocked by browser permissions.', 'warn');
+    }
   };
 
   const inspectCheckpointDetails = (ckpt: CheckpointManifest) => {
@@ -1018,7 +1024,7 @@ export default function App() {
                   </button>
                 </div>
 
-                <div className="flex-1 overflow-y-auto space-y-1.5 pr-2 font-mono text-[11px]">
+                <div ref={logsContainerRef} className="flex-1 overflow-y-auto space-y-1.5 pr-2 font-mono text-[11px]">
                   {logs.length === 0 ? (
                     <div className="text-[#929CAB] italic py-8 text-center">
                       No events yet. Click 'Run Demo' or dispatch a job.
@@ -1042,7 +1048,6 @@ export default function App() {
                       </div>
                     ))
                   )}
-                  <div ref={logsEndRef} />
                 </div>
               </div>
 

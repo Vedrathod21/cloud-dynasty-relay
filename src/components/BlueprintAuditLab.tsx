@@ -202,10 +202,14 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
     runScenarioLab();
   }, []);
 
-  const copyScript = () => {
-    navigator.clipboard.writeText(WORKER_SCRIPT);
-    setCopiedScript(true);
-    setTimeout(() => setCopiedScript(false), 2000);
+  const copyScript = async () => {
+    try {
+      await navigator.clipboard?.writeText(WORKER_SCRIPT);
+      setCopiedScript(true);
+      setTimeout(() => setCopiedScript(false), 2000);
+    } catch {
+      // Ignore clipboard permission errors in restricted contexts
+    }
   };
 
   const downloadFile = (filename: string, content: string, mime: string) => {
