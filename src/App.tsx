@@ -6,7 +6,6 @@ import {
   CheckCircle2,
   Cpu,
   Flame,
-  HardDrive,
   Hash,
   Layers,
   Play,
@@ -511,12 +510,25 @@ export default function App() {
 
   // Section 16 aggregate metrics
   const completedCount = allJobs.filter((j) => j.status === JobStatus.COMPLETED).length;
+  const terminalJobs = allJobs.filter(
+    (j) => j.status === JobStatus.COMPLETED || j.status === JobStatus.RECOVERY_FAILED
+  ).length;
+  const jobSuccessRate = terminalJobs > 0 ? Math.round((completedCount / terminalJobs) * 100) : 100;
   const totalFailovers = allJobs.reduce((acc, j) => acc + j.failover_count, 0);
+  const failedRecoveries = allJobs.filter((j) => j.status === JobStatus.RECOVERY_FAILED).length;
+  const recoveryAttempts = totalFailovers + failedRecoveries;
+  const recoverySuccessRate =
+    recoveryAttempts > 0 ? Math.round((totalFailovers / recoveryAttempts) * 100) : 100;
   const avgRecoveryMs =
     totalFailovers > 0
       ? Math.round(allJobs.reduce((acc, j) => acc + j.recovery_time_ms, 0) / Math.max(1, allJobs.filter((j) => j.recovery_time_ms > 0).length))
       : 0;
+  const allVaultCheckpoints = orchestrator.checkpoints.listAllCheckpoints();
+  const vaultTotalBytes = allVaultCheckpoints.reduce((acc, c) => acc + c.size_bytes, 0);
+  const tamperedCount = allVaultCheckpoints.filter((c) => c.status === 'corrupted').length;
   const healthyNodes = allProviderList.filter((p) => p.checkHealth()).length;
+  const selectedFormAdapter = orchestrator.providers.get(formProvider);
+  const selectedFormResources = selectedFormAdapter?.getResources();
 
   return (
     <div className="min-h-screen bg-[#030509] text-slate-100 celestial-bg flex flex-col font-sans" data-provider-tick={providerTick}>
@@ -711,10 +723,17 @@ export default function App() {
                 <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
                   12-Step Fault-Tolerant Execution Pipeline
                 </span>
-                <div className="flex items-center gap-4 text-[11px] font-mono text-slate-400">
-                  <span>Jobs Completed: <strong className="text-emerald-400">{completedCount}/{allJobs.length}</strong></span>
-                  <span>Total Failovers: <strong className="text-[#c8a96b]">{totalFailovers}</strong></span>
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-slate-400">
+                  <span>Jobs: <strong className="text-emerald-400">{completedCount}/{allJobs.length} ({jobSuccessRate}%)</strong></span>
+                  <span>Failovers: <strong className="text-[#c8a96b]">{totalFailovers} ({recoverySuccessRate}% OK)</strong></span>
                   <span>Avg Recovery: <strong className="text-sky-400">{avgRecoveryMs}ms</strong></span>
+                  <span>Vault: <strong className="text-slate-200">{(vaultTotalBytes / 1024).toFixed(1)} KB</strong></span>
+                  <span>
+                    Integrity:{' '}
+                    <strong className={tamperedCount > 0 ? 'text-amber-300' : 'text-emerald-400'}>
+                      {tamperedCount > 0 ? `${tamperedCount} Rejected` : '100% SHA-256'}
+                    </strong>
+                  </span>
                 </div>
               </div>
               <div className="grid grid-cols-3 sm:grid-cols-6 lg:grid-cols-12 gap-1.5">
@@ -1207,9 +1226,38 @@ export default function App() {
                   </div>
                 </div>
 
+                {/* Pre-Flight Free-Tier Terms & Hardware Guard Check */}
+                {selectedFormResources && (
+                  <div
+                    className={`rounded-lg border p-3 text-[11px] space-y-1 ${
+                      formProvider === 'huggingface' || formVram > selectedFormResources.vram_gb
+                        ? 'bg-amber-950/30 border-amber-700/60 text-amber-200'
+                        : 'bg-slate-900/70 border-slate-800 text-slate-300'
+                    }`}
+                  >
+                    <div className="flex items-center justify-between font-mono font-semibold">
+                      <span>Pre-Flight Terms & Guard: {selectedFormResources.display_name}</span>
+                      <span className="tabular-nums">
+                        {selectedFormResources.vram_gb}GB VRAM · {selectedFormResources.execution_model}
+                      </span>
+                    </div>
+                    <p className="text-slate-400 leading-relaxed">{selectedFormResources.compliance_note}</p>
+                    {formProvider === 'huggingface' && (
+                      <p className="text-amber-300 font-mono">
+                        Policy Guard: HF Spaces is restricted to app_hosting; compute workloads auto-route to Colab/Kaggle/Lightning/Local.
+                      </p>
+                    )}
+                    {formProvider !== 'huggingface' && formVram > selectedFormResources.vram_gb && (
+                      <p className="text-amber-300 font-mono">
+                        Capability Notice: Requested {formVram}GB VRAM exceeds {selectedFormResources.display_name} ({selectedFormResources.vram_gb}GB); scheduler will select a matching node or reject if strict.
+                      </p>
+                    )}
+                  </div>
+                )}
+
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#c8a96b]/20 flex items-center justify-center gap-2"
+                  className="w-full py-2.5 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#c8a96b]/20 flex items-center justify-center gap-2 whitespace-nowrap"
                 >
                   <Play className="w-4 h-4 fill-current" /> Dispatch Job to Central Controller
                 </button>
@@ -1556,7 +1604,13 @@ export default function App() {
         )}
 
         {/* TAB 5: ARCHITECTURE BLUEPRINT, SCENARIO LAB & AUDIT */}
-        {activeTab === 'blueprint' && <BlueprintAuditLab />}
+        {activeTab === 'blueprint' && (
+          <BlueprintAuditLab
+            jobs={allJobs}
+            checkpoints={allVaultCheckpoints}
+            testResults={testResults}
+          />
+        )}
 
         {/* TAB 6: T01-T15 VERIFICATION SUITE */}
         {activeTab === 'tests' && (

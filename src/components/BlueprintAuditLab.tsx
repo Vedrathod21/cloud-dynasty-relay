@@ -1,17 +1,15 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  CheckCircle2,
   Copy,
   Check,
   GitBranch,
   Play,
-  ShieldAlert,
   ShieldCheck,
   Activity,
-  AlertTriangle,
   FileCode2,
-  Layers,
   Scale,
+  Download,
+  Building2,
 } from 'lucide-react';
 import { RelayOrchestrator } from '../core/orchestrator';
 import {
@@ -21,7 +19,14 @@ import {
   SimulatedKaggleProvider,
   SimulatedLightningProvider,
 } from '../providers/adapters';
-import { JobStatus } from '../types/relay';
+import { CheckpointManifest, Job, JobStatus } from '../types/relay';
+import { TestResult } from '../tests/runner';
+
+interface BlueprintAuditLabProps {
+  jobs?: Job[];
+  checkpoints?: CheckpointManifest[];
+  testResults?: TestResult[];
+}
 
 interface ScenarioMetric {
   id: string;
@@ -55,7 +60,11 @@ def save_atomic_checkpoint(step: int, state: dict):
     tmp.replace(VAULT_DIR / "latest.json")
 `;
 
-export const BlueprintAuditLab: React.FC = () => {
+export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
+  jobs = [],
+  checkpoints = [],
+  testResults = [],
+}) => {
   const [scenarios, setScenarios] = useState<ScenarioMetric[]>([]);
   const [runningScenarios, setRunningScenarios] = useState(false);
   const [copiedScript, setCopiedScript] = useState(false);
@@ -187,10 +196,81 @@ export const BlueprintAuditLab: React.FC = () => {
     setRunningScenarios(false);
   };
 
+  useEffect(() => {
+    runScenarioLab();
+  }, []);
+
   const copyScript = () => {
     navigator.clipboard.writeText(WORKER_SCRIPT);
     setCopiedScript(true);
     setTimeout(() => setCopiedScript(false), 2000);
+  };
+
+  const downloadFile = (filename: string, content: string, mime: string) => {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    URL.revokeObjectURL(url);
+  };
+
+  const exportAuditMarkdown = () => {
+    const passedQa = testResults.filter((t) => t.status === 'passed').length;
+    const lines = [
+      '# Cloud Dynasty Free-Tier Relay — Technical & Audit Report',
+      `Generated: ${new Date().toISOString()}`,
+      '',
+      '## 1. Engineering Principle & Honest Scope',
+      '- Recovery uses external persistent checkpoints, SHA-256 verification, and environment reconstruction — never impossible live GPU RAM process migration.',
+      '- In-browser orchestrator executes deterministic simulations across simulated Colab, Kaggle, Lightning AI, Hugging Face Spaces (app_hosting only), and Local PC adapters.',
+      '',
+      '## 2. Measured Simulation Scenario Lab',
+      '| ID | Scenario | Hops | Committed Steps | Lost RAM Steps | Recovery (ms) | Final Node | Status |',
+      '|---|---|---|---|---|---|---|---|',
+      ...scenarios.map(
+        (s) =>
+          `| ${s.id} | ${s.label} | ${s.hops} | ${s.committedSteps} | ${s.lostRamSteps} | ${s.recoveryMs} | ${s.finalProvider} | ${s.finalStatus} |`
+      ),
+      '',
+      `## 3. QA Verification Suite (${passedQa}/${testResults.length} Passing)`,
+      ...testResults.map(
+        (t) => `- [${t.status.toUpperCase()}] ${t.id} ${t.name} (${t.durationMs}ms)${t.details ? ` — ${t.details}` : ''}`
+      ),
+      '',
+      '## 4. Free-Tier Terms & Compliance Matrix',
+      ...termsMatrix.map(
+        (row) => `- **${row.provider}** (${row.role}): Limits: ${row.limits} | Prohibited: ${row.prohibited}`
+      ),
+      '',
+      `## 5. Live Session Telemetry Snapshot`,
+      `- Active/Recorded Jobs: ${jobs.length}`,
+      `- Stored Checkpoints: ${checkpoints.length}`,
+    ];
+    downloadFile('cloud-dynasty-relay-audit-report.md', lines.join('\n'), 'text/markdown;charset=utf-8');
+  };
+
+  const exportAuditJson = () => {
+    const payload = {
+      system: 'Cloud Dynasty Free-Tier Relay v1.0',
+      generated_at: new Date().toISOString(),
+      scenarios,
+      qa_summary: {
+        total: testResults.length,
+        passed: testResults.filter((t) => t.status === 'passed').length,
+        results: testResults,
+      },
+      terms_matrix: termsMatrix,
+      audit_findings: auditFindings,
+      live_snapshot: {
+        jobs_count: jobs.length,
+        checkpoints_count: checkpoints.length,
+      },
+    };
+    downloadFile('cloud-dynasty-relay-audit-report.json', JSON.stringify(payload, null, 2), 'application/json');
   };
 
   const auditFindings = [
@@ -256,6 +336,29 @@ export const BlueprintAuditLab: React.FC = () => {
       limits: 'Local hardware RAM/VRAM only (no session expiry)',
       prohibited: 'N/A (User-owned compute)',
       permitted: 'Uncapped checkpoint restoration & controller hosting',
+    },
+  ];
+
+  const governanceUnits = [
+    {
+      unit: 'Distributed Orchestration & Control',
+      responsibility: '19-state job lifecycle, idempotency deduplication, monotonic fencing leases, and hybrid approval gate.',
+      verificationGate: 'T07, T09, T10, T13, T15',
+    },
+    {
+      unit: 'State & Checkpoint Integrity Lab',
+      responsibility: 'Deterministic key-sorted serialization, atomic latest-pointer commits, SHA-256 verification, and tamper fallback.',
+      verificationGate: 'T03, T04, T15',
+    },
+    {
+      unit: 'Free-Tier Terms & Compliance Audit',
+      responsibility: 'HF Spaces app-hosting guard, quota exhaustion exclusion, strict VRAM matching, and zero evasion enforcement.',
+      verificationGate: 'T05, T06, T11, T12',
+    },
+    {
+      unit: 'Recovery & Multi-Hop Resilience Lab',
+      responsibility: 'Cross-provider failover (Colab -> Kaggle -> Lightning -> Local) restoring exact RNG, optimizer, and latent state.',
+      verificationGate: 'T01, T02, T08, T14',
     },
   ];
 
@@ -364,62 +467,135 @@ export const BlueprintAuditLab: React.FC = () => {
               Executes 5 live failure, tamper, and approval scenarios against the actual RelayOrchestrator engine.
             </p>
           </div>
-          <button
-            disabled={runningScenarios}
-            onClick={runScenarioLab}
-            className="px-4 py-2 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5"
-          >
-            <Play className="w-3.5 h-3.5 fill-current" />
-            Run Scenario Matrix
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={exportAuditMarkdown}
+              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-[#c8a96b]" />
+              Export Markdown
+            </button>
+            <button
+              onClick={exportAuditJson}
+              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Download className="w-3.5 h-3.5 text-sky-400" />
+              Export JSON
+            </button>
+            <button
+              disabled={runningScenarios}
+              onClick={runScenarioLab}
+              className="px-4 py-2 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap"
+            >
+              <Play className="w-3.5 h-3.5 fill-current" />
+              Re-run Scenarios
+            </button>
+          </div>
         </div>
 
         {scenarios.length === 0 ? (
           <div className="text-center py-8 text-xs text-slate-500 font-mono">
-            Click "Run Scenario Matrix" to execute live multi-hop and fault-injection scenarios.
+            Running live multi-hop and fault-injection scenarios...
           </div>
         ) : (
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs font-mono">
-              <thead>
-                <tr className="border-b border-slate-800 text-slate-400">
-                  <th className="py-2 pr-3">ID</th>
-                  <th className="py-2 pr-3">Scenario</th>
-                  <th className="py-2 pr-3">Hops</th>
-                  <th className="py-2 pr-3">Committed</th>
-                  <th className="py-2 pr-3">Lost RAM</th>
-                  <th className="py-2 pr-3">Recovery</th>
-                  <th className="py-2 pr-3">Final Node</th>
-                  <th className="py-2">Status</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-800/60">
-                {scenarios.map((s) => (
-                  <tr key={s.id} className="hover:bg-slate-900/40">
-                    <td className="py-2.5 pr-3 text-[#c8a96b] font-bold">{s.id}</td>
-                    <td className="py-2.5 pr-3 text-slate-200">{s.label}</td>
-                    <td className="py-2.5 pr-3">{s.hops}</td>
-                    <td className="py-2.5 pr-3 text-emerald-400">{s.committedSteps}</td>
-                    <td className="py-2.5 pr-3 text-amber-300">{s.lostRamSteps}</td>
-                    <td className="py-2.5 pr-3">{s.recoveryMs}ms</td>
-                    <td className="py-2.5 pr-3 uppercase text-sky-300">{s.finalProvider}</td>
-                    <td className="py-2.5">
-                      <span
-                        className={`px-2 py-0.5 rounded-full text-[10px] ${
-                          s.finalStatus === 'COMPLETED'
-                            ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
-                            : 'bg-slate-800 text-slate-300 border border-slate-700'
-                        }`}
-                      >
-                        {s.finalStatus}
-                      </span>
-                    </td>
+          <div className="space-y-5">
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-xs font-mono tabular-nums">
+                <thead>
+                  <tr className="border-b border-slate-800 text-slate-400">
+                    <th className="py-2 pr-3">ID</th>
+                    <th className="py-2 pr-3">Scenario</th>
+                    <th className="py-2 pr-3">Hops</th>
+                    <th className="py-2 pr-3">Committed</th>
+                    <th className="py-2 pr-3">Lost RAM</th>
+                    <th className="py-2 pr-3">Recovery</th>
+                    <th className="py-2 pr-3">Final Node</th>
+                    <th className="py-2">Status</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-800/60">
+                  {scenarios.map((s) => (
+                    <tr key={s.id} className="hover:bg-slate-900/40">
+                      <td className="py-2.5 pr-3 text-[#c8a96b] font-bold">{s.id}</td>
+                      <td className="py-2.5 pr-3 text-slate-200">{s.label}</td>
+                      <td className="py-2.5 pr-3">{s.hops}</td>
+                      <td className="py-2.5 pr-3 text-emerald-400">{s.committedSteps}</td>
+                      <td className="py-2.5 pr-3 text-amber-300">{s.lostRamSteps}</td>
+                      <td className="py-2.5 pr-3">{s.recoveryMs}ms</td>
+                      <td className="py-2.5 pr-3 uppercase text-sky-300">{s.finalProvider}</td>
+                      <td className="py-2.5">
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] ${
+                            s.finalStatus === 'COMPLETED'
+                              ? 'bg-emerald-950 text-emerald-300 border border-emerald-800'
+                              : 'bg-slate-800 text-slate-300 border border-slate-700'
+                          }`}
+                        >
+                          {s.finalStatus}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+
+            {/* Grounded Visualization: Committed Progress vs Lost Volatile RAM Steps */}
+            <div className="border-t border-slate-800/80 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-3 text-[11px] font-mono text-slate-400">
+                <span>Measured Continuity Chart · Committed Steps vs. Lost Uncheckpointed RAM Steps</span>
+                <div className="flex items-center gap-4">
+                  <span className="text-emerald-400">Committed Steps</span>
+                  <span className="text-amber-300">Discarded RAM Steps</span>
+                </div>
+              </div>
+              <div className="grid grid-cols-1 md:grid-cols-5 gap-3">
+                {scenarios.map((s) => {
+                  const maxSteps = Math.max(30, s.committedSteps + s.lostRamSteps);
+                  const committedPct = Math.round((s.committedSteps / maxSteps) * 100);
+                  const lostPct = Math.round((s.lostRamSteps / maxSteps) * 100);
+                  return (
+                    <div key={s.id} className="bg-slate-950/70 border border-slate-800/80 rounded-lg p-3 space-y-2">
+                      <div className="flex items-center justify-between text-xs font-mono">
+                        <span className="font-bold text-[#c8a96b]">{s.id}</span>
+                        <span className="text-slate-400 tabular-nums">{s.hops} hop(s)</span>
+                      </div>
+                      <div className="h-2.5 w-full bg-slate-900 rounded-full overflow-hidden flex">
+                        <div className="bg-emerald-500 h-full" style={{ width: `${committedPct}%` }} />
+                        {lostPct > 0 && <div className="bg-amber-400 h-full" style={{ width: `${lostPct}%` }} />}
+                      </div>
+                      <div className="flex items-center justify-between text-[11px] font-mono tabular-nums text-slate-300">
+                        <span>Saved: {s.committedSteps}</span>
+                        <span className="text-amber-300">Lost: {s.lostRamSteps}</span>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
           </div>
         )}
+      </div>
+
+      {/* System Governance & Verification Ownership */}
+      <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
+        <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
+          <Building2 className="w-4 h-4 text-[#c8a96b]" />
+          <h2 className="font-dynasty text-sm font-bold text-slate-100">
+            Relay Engineering Divisions & Verification Mapping
+          </h2>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+          {governanceUnits.map((g) => (
+            <div key={g.unit} className="bg-slate-900/50 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-slate-100">{g.unit}</span>
+                <span className="text-[11px] font-mono text-[#c8a96b] tabular-nums">{g.verificationGate}</span>
+              </div>
+              <p className="text-[11px] text-slate-400 leading-relaxed">{g.responsibility}</p>
+            </div>
+          ))}
+        </div>
       </div>
 
       {/* Free-Tier Terms & Compliance Matrix */}
