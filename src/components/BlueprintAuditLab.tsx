@@ -438,15 +438,15 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
   return (
     <div className="space-y-6">
       {/* 4-Layer Architecture SVG Blueprint */}
-      <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-800 pb-3">
+      <div className="cd-glass p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#252F3D] pb-3">
           <div className="flex items-center space-x-2">
-            <GitBranch className="w-4 h-4 text-[#c8a96b]" />
-            <h2 className="font-dynasty text-sm font-bold text-slate-100">
-              4-Layer Relay Architecture & Knowledge Graph
+            <GitBranch className="w-4 h-4 text-[#C8A96B]" />
+            <h2 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
+              4-Layer Relay Architecture &amp; Knowledge Graph
             </h2>
           </div>
-          <span className="text-[11px] font-mono text-slate-400">
+          <span className="text-[11px] font-mono text-[#929CAB]">
             Control Plane ➔ Execution Plane ➔ State Plane ➔ Storage Plane
           </span>
         </div>
@@ -527,52 +527,52 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
       </div>
 
       {/* Simulation & Scenario Lab */}
-      <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-3">
+      <div className="cd-glass p-5 space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#252F3D] pb-3">
           <div>
             <div className="flex items-center space-x-2">
-              <Activity className="w-4 h-4 text-[#c8a96b]" />
-              <h2 className="font-dynasty text-sm font-bold text-slate-100">
-                Simulation & Scenario Lab (Measured Orchestrator Runs)
+              <Activity className="w-4 h-4 text-[#C8A96B]" />
+              <h2 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
+                Simulation &amp; Scenario Lab (Measured Orchestrator Runs)
               </h2>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-[#929CAB] mt-0.5">
               Executes 5 live failure, tamper, and approval scenarios against the actual RelayOrchestrator engine.
             </p>
           </div>
           <div className="flex flex-wrap items-center gap-2">
             <button
               onClick={exportAuditMarkdown}
-              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3 py-2 rounded-[10px] bg-[#101827] hover:border-[#AAB7C8] border border-[#252F3D] text-[#D9E0E8] font-cd-nav font-medium text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
-              <Download className="w-3.5 h-3.5 text-[#c8a96b]" />
+              <Download className="w-3.5 h-3.5 text-[#C8A96B]" />
               Export Markdown
             </button>
             <button
               onClick={exportAuditHtml}
-              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3 py-2 rounded-[10px] bg-[#101827] hover:border-[#AAB7C8] border border-[#252F3D] text-[#D9E0E8] font-cd-nav font-medium text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Download className="w-3.5 h-3.5 text-emerald-400" />
               Export HTML
             </button>
             <button
               onClick={exportAuditJson}
-              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3 py-2 rounded-[10px] bg-[#101827] hover:border-[#AAB7C8] border border-[#252F3D] text-[#D9E0E8] font-cd-nav font-medium text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Download className="w-3.5 h-3.5 text-sky-400" />
               Export JSON
             </button>
             <button
               onClick={() => window.print()}
-              className="px-3 py-2 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 whitespace-nowrap"
+              className="px-3 py-2 rounded-[10px] bg-[#101827] hover:border-[#AAB7C8] border border-[#252F3D] text-[#D9E0E8] font-cd-nav font-medium text-xs flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
-              <Printer className="w-3.5 h-3.5 text-slate-300" />
+              <Printer className="w-3.5 h-3.5 text-[#AAB7C8]" />
               Print / PDF
             </button>
             <button
               disabled={runningScenarios}
               onClick={runScenarioLab}
-              className="px-4 py-2 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider flex items-center gap-1.5 whitespace-nowrap"
+              className="px-4 py-2 rounded-[10px] bg-[#C8A96B] hover:bg-[#e6cb8f] text-[#030509] font-cd-nav font-semibold text-xs tracking-wide flex items-center gap-1.5 whitespace-nowrap transition-colors"
             >
               <Play className="w-3.5 h-3.5 fill-current" />
               Re-run Scenarios
@@ -666,30 +666,30 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
 
       {/* Specialized Engineering Squads (Squad 01-06) & Quality Gate */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        <div className="lg:col-span-7 bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-          <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
-            <Building2 className="w-4 h-4 text-[#c8a96b]" />
-            <h2 className="font-dynasty text-sm font-bold text-slate-100">
+        <div className="lg:col-span-7 cd-glass p-5 space-y-4">
+          <div className="flex items-center space-x-2 border-b border-[#252F3D] pb-3">
+            <Building2 className="w-4 h-4 text-[#C8A96B]" />
+            <h2 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
               Six Specialized Engineering Squads (Ownership &amp; Tests)
             </h2>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
             {engineeringSquads.map((g) => (
-              <div key={g.squad} className="bg-slate-900/50 border border-slate-800 rounded-lg p-3.5 space-y-1.5">
+              <div key={g.squad} className="cd-surface-subtle p-3.5 space-y-1.5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-xs font-bold text-slate-100">{g.squad}</span>
-                  <span className="text-[11px] font-mono text-[#c8a96b] tabular-nums shrink-0">{g.verificationGate}</span>
+                  <span className="text-xs font-bold text-[#F4F3EF]">{g.squad}</span>
+                  <span className="text-[11px] font-mono text-[#C8A96B] tabular-nums shrink-0">{g.verificationGate}</span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{g.responsibility}</p>
+                <p className="text-[11px] text-[#929CAB] leading-relaxed">{g.responsibility}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="lg:col-span-5 bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-          <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
+        <div className="lg:col-span-5 cd-glass p-5 space-y-4">
+          <div className="flex items-center space-x-2 border-b border-[#252F3D] pb-3">
             <CheckSquare className="w-4 h-4 text-emerald-400" />
-            <h2 className="font-dynasty text-sm font-bold text-slate-100">
+            <h2 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
               Delivery Quality Gate Evaluation
             </h2>
           </div>
@@ -716,11 +716,11 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
       </div>
 
       {/* Free-Tier Terms & Compliance Matrix */}
-      <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 shadow-xl space-y-4">
-        <div className="flex items-center space-x-2 border-b border-slate-800 pb-3">
-          <Scale className="w-4 h-4 text-[#c8a96b]" />
-          <h2 className="font-dynasty text-sm font-bold text-slate-100">
-            Free-Tier Terms & Provider Compatibility Audit Matrix
+      <div className="cd-glass p-5 space-y-4">
+        <div className="flex items-center space-x-2 border-b border-[#252F3D] pb-3">
+          <Scale className="w-4 h-4 text-[#C8A96B]" />
+          <h2 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
+            Free-Tier Terms &amp; Provider Compatibility Audit Matrix
           </h2>
         </div>
         <div className="overflow-x-auto">
@@ -751,18 +751,18 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
 
       {/* Audit Intelligence & Notebook Worker Bridge */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 space-y-3">
-          <div className="flex items-center space-x-2 border-b border-slate-800 pb-2">
+        <div className="cd-glass p-5 space-y-3">
+          <div className="flex items-center space-x-2 border-b border-[#252F3D] pb-2">
             <ShieldCheck className="w-4 h-4 text-emerald-400" />
-            <h3 className="font-dynasty text-sm font-bold text-slate-100">
+            <h3 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
               Independent Audit Intelligence Findings
             </h3>
           </div>
           <div className="space-y-2.5">
             {auditFindings.map((f, idx) => (
-              <div key={idx} className="bg-slate-900/60 border border-slate-800 rounded-lg p-3 text-xs space-y-1">
+              <div key={idx} className="cd-surface-subtle p-3 text-xs space-y-1">
                 <div className="flex items-center justify-between">
-                  <span className="font-bold text-slate-200">{f.area}</span>
+                  <span className="font-bold text-[#F4F3EF]">{f.area}</span>
                   <span
                     className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold ${
                       f.severity === 'PASSED'
@@ -773,23 +773,23 @@ export const BlueprintAuditLab: React.FC<BlueprintAuditLabProps> = ({
                     {f.severity}
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 leading-relaxed">{f.finding}</p>
+                <p className="text-[11px] text-[#929CAB] leading-relaxed">{f.finding}</p>
               </div>
             ))}
           </div>
         </div>
 
-        <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 space-y-3 flex flex-col">
-          <div className="flex items-center justify-between border-b border-slate-800 pb-2">
+        <div className="cd-glass p-5 space-y-3 flex flex-col">
+          <div className="flex items-center justify-between border-b border-[#252F3D] pb-2">
             <div className="flex items-center space-x-2">
-              <FileCode2 className="w-4 h-4 text-[#c8a96b]" />
-              <h3 className="font-dynasty text-sm font-bold text-slate-100">
+              <FileCode2 className="w-4 h-4 text-[#C8A96B]" />
+              <h3 className="font-dynasty text-base font-semibold text-[#F4F3EF]">
                 Colab / Kaggle External Vault Worker Hook
               </h3>
             </div>
             <button
               onClick={copyScript}
-              className="px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-xs font-mono text-slate-200 flex items-center gap-1.5"
+              className="px-2.5 py-1 rounded-[8px] bg-[#101827] border border-[#252F3D] hover:border-[#C8A96B] text-xs font-cd-nav text-[#D9E0E8] flex items-center gap-1.5 transition-colors"
             >
               {copiedScript ? <Check className="w-3.5 h-3.5 text-emerald-400" /> : <Copy className="w-3.5 h-3.5" />}
               {copiedScript ? 'Copied' : 'Copy Python'}

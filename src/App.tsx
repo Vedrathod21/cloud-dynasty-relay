@@ -5,7 +5,6 @@ import {
   AlertTriangle,
   CheckCircle2,
   Cpu,
-  Flame,
   Hash,
   Layers,
   Play,
@@ -15,7 +14,6 @@ import {
   ShieldAlert,
   ShieldCheck,
   Terminal,
-  Zap,
   ChevronRight,
   XCircle,
   Copy,
@@ -26,9 +24,14 @@ import {
   BookOpen,
   PauseCircle,
   Gauge,
-  GitBranch,
 } from 'lucide-react';
 import { BlueprintAuditLab } from './components/BlueprintAuditLab';
+import {
+  CelestialProgressBar,
+  CloudDynastyEmblem,
+  DynastyFooter,
+  LightRealmManifesto,
+} from './components/CloudDynastyBrand';
 
 import { RelayOrchestrator } from './core/orchestrator';
 import { Job, JobStatus, CheckpointManifest, WorkloadType, SwitchingMode } from './types/relay';
@@ -474,19 +477,19 @@ export default function App() {
         );
       case JobStatus.RUNNING:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-blue-500/20 text-blue-300 border border-blue-500/30 inline-flex items-center gap-1.5">
-            <Activity className="w-3.5 h-3.5 animate-pulse" /> Running
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-[#315D91]/30 text-[#D9E0E8] border border-[#315D91]/60 inline-flex items-center gap-1.5">
+            <Activity className="w-3.5 h-3.5 text-[#C8A96B]" /> Running
           </span>
         );
       case JobStatus.APPROVAL_REQUIRED:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1.5 animate-pulse">
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40 inline-flex items-center gap-1.5">
             <AlertTriangle className="w-3.5 h-3.5" /> Approval Required
           </span>
         );
       case JobStatus.PAUSED:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-slate-700/60 text-slate-200 border border-slate-600 inline-flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-[#101827] text-[#D9E0E8] border border-[#252F3D] inline-flex items-center gap-1.5">
             <PauseCircle className="w-3.5 h-3.5" /> Paused
           </span>
         );
@@ -499,7 +502,7 @@ export default function App() {
         );
       default:
         return (
-          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-purple-500/20 text-purple-300 border border-purple-500/30 inline-flex items-center gap-1.5">
+          <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-[#6550A0]/25 text-[#D9E0E8] border border-[#6550A0]/50 inline-flex items-center gap-1.5">
             <RotateCcw className="w-3.5 h-3.5" /> {status}
           </span>
         );
@@ -533,42 +536,34 @@ export default function App() {
   const selectedFormResources = selectedFormAdapter?.getResources();
 
   return (
-    <div className="min-h-screen bg-[#030509] text-slate-100 celestial-bg flex flex-col font-sans" data-provider-tick={providerTick}>
-      {/* Top Navigation */}
-      <header className="border-b border-[#c8a96b]/20 bg-[#080f1d]/90 backdrop-blur-md sticky top-0 z-40">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-center justify-between py-2.5 gap-3">
-            <div className="flex items-center space-x-3">
-              <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-[#c8a96b] via-[#315d91] to-[#6550a0] p-[1px] dynasty-glow-gold flex items-center justify-center">
-                <div className="w-full h-full bg-[#080f1d] rounded-lg flex items-center justify-center">
-                  <Flame className="w-5 h-5 text-[#c8a96b]" />
-                </div>
-              </div>
-              <div>
-                <div className="flex items-center space-x-2">
-                  <span className="font-dynasty text-lg font-bold tracking-wider text-slate-100">
-                    CLOUD DYNASTY
-                  </span>
-                  <span className="text-[10px] font-mono tracking-widest px-2 py-0.5 rounded bg-[#c8a96b]/20 text-[#c8a96b] border border-[#c8a96b]/30">
-                    RELAY v1.0
-                  </span>
-                </div>
-                <p className="text-[11px] text-slate-400">
-                  Universal Multi-Provider Relay · Minimum-Loss Checkpoint Recovery
-                </p>
-              </div>
-            </div>
+    <div className="min-h-screen bg-[#030509] text-[#F4F3EF] celestial-bg flex flex-col" data-provider-tick={providerTick}>
+      {/* Transparent Midnight Glass Header */}
+      <header className="border-b border-[#252F3D] bg-[#080F1D]/85 backdrop-blur-md sticky top-0 z-40">
+        <CelestialProgressBar />
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-8 py-3">
+            {/* Zone 1: Custom Silver-White Wordmark + Original Emblem */}
+            <button
+              type="button"
+              onClick={() => setActiveTab('relay')}
+              className="flex items-center gap-3 whitespace-nowrap shrink-0 text-left focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-[#C8A96B] rounded-lg"
+            >
+              <CloudDynastyEmblem size={32} />
+              <span className="font-dynasty text-xl font-semibold tracking-[0.14em] text-[#F4F3EF]">
+                CLOUD DYNASTY
+              </span>
+            </button>
 
-            <nav className="flex flex-wrap items-center gap-1.5">
+            {/* Zone 2: Minimal Editorial Menu (Space Grotesk + Thin Platinum/Gold Underline) */}
+            <nav className="hidden lg:flex items-center gap-6 overflow-x-auto">
               {[
-                { id: 'relay', label: 'Live Relay', icon: Zap },
-                { id: 'jobs', label: `Jobs & Queue (${allJobs.length})`, icon: Layers },
-                { id: 'checkpoints', label: `Checkpoints (${checkpoints.length})`, icon: ShieldCheck },
-                { id: 'providers', label: 'Fleet & Policy', icon: Server },
-                { id: 'blueprint', label: 'Blueprint & Audit', icon: GitBranch },
-                { id: 'tests', label: `QA T01-T15 (${passedTests}/${testResults.length})`, icon: CheckCircle2 },
+                { id: 'relay', label: 'Live Relay' },
+                { id: 'jobs', label: `Jobs (${allJobs.length})` },
+                { id: 'checkpoints', label: `Checkpoints (${checkpoints.length})` },
+                { id: 'providers', label: 'Fleet & Policy' },
+                { id: 'blueprint', label: 'Blueprint & Audit' },
+                { id: 'tests', label: `QA (${passedTests}/${testResults.length})` },
               ].map((tab) => {
-                const Icon = tab.icon;
                 const isActive = activeTab === tab.id;
                 return (
                   <button
@@ -583,53 +578,115 @@ export default function App() {
                       }
                       setActiveTab(tab.id as any);
                     }}
-                    className={`px-3 py-1.5 rounded-lg text-xs font-semibold transition-all flex items-center gap-1.5 ${
+                    className={`font-cd-nav py-1.5 text-xs font-medium tracking-wide transition-colors border-b-2 whitespace-nowrap shrink-0 ${
                       isActive
-                        ? 'bg-[#c8a96b] text-[#030509] shadow-lg shadow-[#c8a96b]/20'
-                        : 'text-slate-300 hover:text-white hover:bg-slate-800/60'
+                        ? 'text-[#F4F3EF] border-[#C8A96B]'
+                        : 'text-[#929CAB] border-transparent hover:text-[#D9E0E8] hover:border-[#AAB7C8]/50'
                     }`}
                   >
-                    <Icon className="w-3.5 h-3.5" />
-                    <span>{tab.label}</span>
+                    {tab.label}
                   </button>
                 );
               })}
             </nav>
+
+            {/* Zone 3: Single Primary Action */}
+            <div className="flex items-center gap-2 shrink-0">
+              <button
+                disabled={isRunning}
+                onClick={handleStartDemo}
+                className="cd-btn-metallic px-4 py-2 rounded-[10px] bg-[#101827] text-[#F4F3EF] font-cd-nav text-xs font-semibold tracking-wide inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
+              >
+                <Play className="w-3.5 h-3.5 text-[#C8A96B] fill-current" />
+                {isRunning ? 'Running Relay' : 'Run Failover Demo'}
+              </button>
+            </div>
           </div>
+
+          {/* Mobile / Tablet Editorial Nav Row */}
+          <nav className="flex lg:hidden items-center gap-4 pb-2.5 overflow-x-auto">
+            {[
+              { id: 'relay', label: 'Live Relay' },
+              { id: 'jobs', label: `Jobs (${allJobs.length})` },
+              { id: 'checkpoints', label: `Checkpoints (${checkpoints.length})` },
+              { id: 'providers', label: 'Fleet & Policy' },
+              { id: 'blueprint', label: 'Blueprint & Audit' },
+              { id: 'tests', label: `QA (${passedTests}/${testResults.length})` },
+            ].map((tab) => {
+              const isActive = activeTab === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  onClick={() => {
+                    if (tab.id === 'checkpoints') {
+                      setCheckpoints(
+                        currentJob
+                          ? orchestrator.checkpoints.listCheckpoints(currentJob.job_id)
+                          : orchestrator.checkpoints.listAllCheckpoints()
+                      );
+                    }
+                    setActiveTab(tab.id as any);
+                  }}
+                  className={`font-cd-nav py-1 text-xs font-medium border-b-2 whitespace-nowrap shrink-0 ${
+                    isActive
+                      ? 'text-[#F4F3EF] border-[#C8A96B]'
+                      : 'text-[#929CAB] border-transparent'
+                  }`}
+                >
+                  {tab.label}
+                </button>
+              );
+            })}
+          </nav>
         </div>
       </header>
 
-      <main className="flex-1 max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 space-y-6">
+      <main className="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 space-y-6">
+        {/* Editorial Hero / Pillar 01 Strip */}
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[#252F3D]/80 pb-4">
+          <div>
+            <div className="text-[11px] font-mono tracking-[0.18em] text-[#AAB7C8]">
+              Universal Free-Tier Compute Relay · Beyond Boundaries, Beyond Time
+            </div>
+            <h1 className="font-dynasty text-2xl sm:text-3xl font-semibold text-[#F4F3EF] mt-1">
+              Minimum-Loss Orchestration &amp; Cross-Provider Recovery
+            </h1>
+          </div>
+          <div className="text-xs font-mono text-[#929CAB] tabular-nums">
+            {healthyNodes}/{allProviderList.length} Nodes Online · Checkpoint-First Sovereignty
+          </div>
+        </div>
+
         {/* TAB 1: LIVE RELAY CONSOLE */}
         {activeTab === 'relay' && (
           <div className="space-y-6">
-            {/* Top KPI Cards */}
+            {/* Top KPI Cards (Midnight Glass Surfaces) */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-              <div className="bg-[#080f1d]/85 border border-[#c8a96b]/30 rounded-xl p-4 flex flex-col justify-between dynasty-glow-gold">
+              <div className="cd-glass p-4 flex flex-col justify-between dynasty-glow-gold">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Job Lifecycle</span>
-                  <Activity className="w-4 h-4 text-[#c8a96b]" />
+                  <span className="text-[11px] tracking-wider text-[#AAB7C8] font-mono">Job Lifecycle</span>
+                  <Activity className="w-4 h-4 text-[#C8A96B]" />
                 </div>
                 <div className="mt-2">
-                  <div className="text-lg font-bold font-mono text-slate-100 truncate">
+                  <div className="text-lg font-bold font-mono text-[#F4F3EF] truncate">
                     {currentJob ? currentJob.status : 'STANDBY'}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1 font-mono truncate">
+                  <div className="text-[11px] text-[#929CAB] mt-1 font-mono truncate">
                     {currentJob ? `${currentJob.job_id} · Lease #${currentJob.fencing_token}` : 'No active workload'}
                   </div>
                 </div>
               </div>
 
-              <div className="bg-[#080f1d]/85 border border-[#315d91]/40 rounded-xl p-4 flex flex-col justify-between">
+              <div className="cd-glass p-4 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Active Worker</span>
-                  <Server className="w-4 h-4 text-[#315d91]" />
+                  <span className="text-[11px] tracking-wider text-[#AAB7C8] font-mono">Active Worker</span>
+                  <Server className="w-4 h-4 text-[#315D91]" />
                 </div>
                 <div className="mt-2">
-                  <div className="text-lg font-bold font-mono text-slate-100 uppercase">
+                  <div className="text-lg font-bold font-mono text-[#F4F3EF] uppercase">
                     {currentJob?.provider || 'NONE'}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1 font-mono truncate">
+                  <div className="text-[11px] text-[#929CAB] mt-1 font-mono truncate">
                     {currentJob
                       ? `Failovers: ${currentJob.failover_count} · Mode: ${currentJob.switching_mode}`
                       : `${healthyNodes}/${allProviderList.length} Nodes Online`}
@@ -637,34 +694,34 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-[#080f1d]/85 border border-[#6550a0]/40 rounded-xl p-4 flex flex-col justify-between">
+              <div className="cd-glass p-4 flex flex-col justify-between">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] uppercase tracking-wider text-slate-400 font-mono">Minimum-Loss Gauge</span>
-                  <Gauge className="w-4 h-4 text-[#6550a0]" />
+                  <span className="text-[11px] tracking-wider text-[#AAB7C8] font-mono">Minimum-Loss Gauge</span>
+                  <Gauge className="w-4 h-4 text-[#6550A0]" />
                 </div>
                 <div className="mt-2">
-                  <div className="text-lg font-bold font-mono text-slate-100">
+                  <div className="text-lg font-bold font-mono text-[#F4F3EF] tabular-nums">
                     {currentJob ? `${currentJob.current_step} / ${currentJob.total_steps}` : '0 / 0'}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1 font-mono">
+                  <div className="text-[11px] text-[#929CAB] mt-1 font-mono tabular-nums">
                     {checkpoints.length} verified · {currentJob?.lost_uncheckpointed_steps ?? 0} RAM steps lost
                   </div>
                 </div>
               </div>
 
-              <div className="bg-gradient-to-br from-[#c8a96b]/20 via-[#080f1d] to-[#080f1d] border border-[#c8a96b]/40 rounded-xl p-4 flex flex-col justify-between">
+              <div className="cd-glass p-4 flex flex-col justify-between border-[#C8A96B]/40">
                 <div>
-                  <span className="text-[11px] font-bold text-[#c8a96b] uppercase tracking-wider">Failover Simulation</span>
-                  <p className="text-xs text-slate-300 mt-0.5">Colab Crash ➔ Verified Kaggle Hop</p>
+                  <span className="text-[11px] font-mono text-[#C8A96B] tracking-wider">Failover Simulation</span>
+                  <p className="text-xs text-[#D9E0E8] mt-0.5">Colab Crash ➔ Verified Kaggle Hop</p>
                 </div>
                 <div className="mt-3 flex gap-2">
                   <button
                     disabled={isRunning}
                     onClick={handleStartDemo}
-                    className={`flex-1 py-2 px-3 rounded-lg text-xs font-bold tracking-wide uppercase transition-all flex items-center justify-center gap-1.5 ${
+                    className={`flex-1 py-2 px-3 rounded-[10px] text-xs font-cd-nav font-semibold tracking-wide transition-colors flex items-center justify-center gap-1.5 whitespace-nowrap ${
                       isRunning
-                        ? 'bg-slate-800 text-slate-500 cursor-not-allowed'
-                        : 'bg-[#c8a96b] text-[#030509] hover:bg-[#e6cb8f] shadow-lg shadow-[#c8a96b]/20'
+                        ? 'bg-[#101827] text-[#929CAB] cursor-not-allowed'
+                        : 'bg-[#C8A96B] text-[#030509] hover:bg-[#e6cb8f]'
                     }`}
                   >
                     <Play className="w-3.5 h-3.5 fill-current" />
@@ -677,7 +734,7 @@ export default function App() {
                         setIsRunning(false);
                         addLog('Simulation paused by operator.', 'warn');
                       }}
-                      className="px-2.5 py-2 rounded-lg bg-rose-950/60 border border-rose-800/50 text-rose-300 text-xs font-bold"
+                      className="px-2.5 py-2 rounded-[10px] bg-rose-950/60 border border-rose-800/50 text-rose-300 text-xs font-semibold"
                     >
                       Stop
                     </button>
@@ -720,16 +777,16 @@ export default function App() {
             )}
 
             {/* 12-Step Relay Execution Pipeline */}
-            <div className="bg-[#080f1d]/90 border border-slate-800/80 rounded-xl p-4">
+            <div className="cd-glass p-4">
               <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
-                <span className="text-[11px] font-mono uppercase tracking-wider text-slate-400">
+                <span className="text-[11px] font-mono uppercase tracking-wider text-[#AAB7C8]">
                   12-Step Fault-Tolerant Execution Pipeline
                 </span>
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-slate-400">
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono tabular-nums text-[#929CAB]">
                   <span>Jobs: <strong className="text-emerald-400">{completedCount}/{allJobs.length} ({jobSuccessRate}%)</strong></span>
-                  <span>Failovers: <strong className="text-[#c8a96b]">{totalFailovers} ({recoverySuccessRate}% OK)</strong></span>
-                  <span>Avg Recovery: <strong className="text-sky-400">{avgRecoveryMs}ms</strong></span>
-                  <span>Vault: <strong className="text-slate-200">{(vaultTotalBytes / 1024).toFixed(1)} KB</strong></span>
+                  <span>Failovers: <strong className="text-[#C8A96B]">{totalFailovers} ({recoverySuccessRate}% OK)</strong></span>
+                  <span>Avg Recovery: <strong className="text-[#D9E0E8]">{avgRecoveryMs}ms</strong></span>
+                  <span>Vault: <strong className="text-[#F4F3EF]">{(vaultTotalBytes / 1024).toFixed(1)} KB</strong></span>
                   <span>
                     Integrity:{' '}
                     <strong className={tamperedCount > 0 ? 'text-amber-300' : 'text-emerald-400'}>
@@ -748,12 +805,12 @@ export default function App() {
                       key={step.id}
                       className={`rounded-lg px-2 py-1.5 border text-center transition-all ${
                         isFail
-                          ? 'border-rose-500 bg-rose-500/20 text-rose-200 animate-pulse'
+                          ? 'border-rose-500 bg-rose-500/20 text-rose-200'
                           : isCurrent
-                          ? 'border-[#c8a96b] bg-[#c8a96b]/20 text-[#c8a96b] font-bold'
+                          ? 'border-[#C8A96B] bg-[#C8A96B]/20 text-[#C8A96B] font-bold'
                           : isDone
                           ? 'border-emerald-700/50 bg-emerald-950/30 text-emerald-300'
-                          : 'border-slate-800/80 bg-slate-900/40 text-slate-500'
+                          : 'border-[#252F3D] bg-[#101827]/60 text-[#929CAB]'
                       }`}
                     >
                       <div className="text-[9px] font-mono opacity-75">#{step.id}</div>
@@ -765,15 +822,15 @@ export default function App() {
             </div>
 
             {/* Provider Relay Topology & Controls */}
-            <div className="bg-[#080f1d]/90 border border-slate-800/80 rounded-xl p-5 shadow-xl space-y-5">
+            <div className="cd-glass p-5 space-y-5">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div className="flex items-center space-x-2">
-                  <Cpu className="w-4 h-4 text-[#c8a96b]" />
-                  <h2 className="font-dynasty text-sm font-semibold tracking-wide text-slate-200">
+                  <Cpu className="w-4 h-4 text-[#C8A96B]" />
+                  <h2 className="font-dynasty text-base font-semibold tracking-wide text-[#F4F3EF]">
                     Multi-Provider Relay Fleet (5 Adapters)
                   </h2>
                 </div>
-                <span className="text-[11px] font-mono text-slate-400">
+                <span className="text-[11px] font-mono text-[#929CAB]">
                   Checkpoint-Based Restoration · HF Spaces App-Host Compliant
                 </span>
               </div>
@@ -785,12 +842,12 @@ export default function App() {
                   return (
                     <div
                       key={adapter.name}
-                      className={`border rounded-xl p-3.5 transition-all ${
+                      className={`border rounded-[12px] p-3.5 transition-all ${
                         !res.available
                           ? 'border-rose-800/60 bg-rose-950/15'
                           : isActiveNode
-                          ? 'border-[#c8a96b] bg-[#c8a96b]/10 dynasty-glow-gold'
-                          : 'border-slate-800 bg-slate-900/40 opacity-85'
+                          ? 'border-[#C8A96B] bg-[#C8A96B]/10 dynasty-glow-gold'
+                          : 'border-[#252F3D] bg-[#101827]/55'
                       }`}
                     >
                       <div className="flex items-center justify-between">
@@ -817,9 +874,9 @@ export default function App() {
                         </p>
                       </div>
                       {isActiveNode && (
-                        <div className="mt-2.5 pt-2 border-t border-[#c8a96b]/25 flex items-center justify-between text-[11px]">
-                          <span className="text-[#c8a96b] font-semibold">● Assigned</span>
-                          <span className="font-mono text-slate-200">Step {currentJob?.current_step}</span>
+                        <div className="mt-2.5 pt-2 border-t border-[#C8A96B]/25 flex items-center justify-between text-[11px]">
+                          <span className="text-[#C8A96B] font-semibold">Assigned</span>
+                          <span className="font-mono text-[#D9E0E8] tabular-nums">Step {currentJob?.current_step}</span>
                         </div>
                       )}
                     </div>
@@ -945,17 +1002,17 @@ export default function App() {
 
             {/* Event Log + Verified Checkpoints */}
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-4 flex flex-col h-[320px] shadow-xl">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-2">
+              <div className="cd-glass p-4 flex flex-col h-[320px]">
+                <div className="flex items-center justify-between border-b border-[#252F3D] pb-2 mb-2">
                   <div className="flex items-center space-x-2">
-                    <Terminal className="w-4 h-4 text-[#c8a96b]" />
-                    <span className="text-xs font-mono font-semibold tracking-wider text-slate-300">
+                    <Terminal className="w-4 h-4 text-[#C8A96B]" />
+                    <span className="text-xs font-mono font-semibold tracking-wider text-[#D9E0E8]">
                       ORCHESTRATOR TELEMETRY LOG
                     </span>
                   </div>
                   <button
                     onClick={() => setLogs([])}
-                    className="text-[10px] text-slate-500 hover:text-slate-300 font-mono"
+                    className="text-[10px] text-[#929CAB] hover:text-[#F4F3EF] font-mono"
                   >
                     Clear
                   </button>
@@ -963,7 +1020,7 @@ export default function App() {
 
                 <div className="flex-1 overflow-y-auto space-y-1.5 pr-2 font-mono text-[11px]">
                   {logs.length === 0 ? (
-                    <div className="text-slate-600 italic py-8 text-center">
+                    <div className="text-[#929CAB] italic py-8 text-center">
                       No events yet. Click 'Run Demo' or dispatch a job.
                     </div>
                   ) : (
@@ -977,10 +1034,10 @@ export default function App() {
                             ? 'text-amber-300'
                             : log.type === 'success'
                             ? 'text-emerald-400'
-                            : 'text-slate-300'
+                            : 'text-[#D9E0E8]'
                         }`}
                       >
-                        <span className="text-slate-600 mr-2">[{log.time}]</span>
+                        <span className="text-[#929CAB] mr-2">[{log.time}]</span>
                         {log.text}
                       </div>
                     ))
@@ -989,11 +1046,11 @@ export default function App() {
                 </div>
               </div>
 
-              <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-4 flex flex-col h-[320px] shadow-xl">
-                <div className="flex items-center justify-between border-b border-slate-800/80 pb-2 mb-2">
+              <div className="cd-glass p-4 flex flex-col h-[320px]">
+                <div className="flex items-center justify-between border-b border-[#252F3D] pb-2 mb-2">
                   <div className="flex items-center space-x-2">
                     <ShieldCheck className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs font-mono font-semibold tracking-wider text-slate-300">
+                    <span className="text-xs font-mono font-semibold tracking-wider text-[#D9E0E8]">
                       VERIFIED CHECKPOINT VAULT
                     </span>
                   </div>
@@ -1078,17 +1135,17 @@ export default function App() {
         {/* TAB 2: MULTI-JOB QUEUE & DISPATCHER */}
         {activeTab === 'jobs' && (
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-5 bg-[#080f1d] border border-slate-800 rounded-xl p-6 shadow-2xl">
-              <div className="flex items-center space-x-3 pb-4 border-b border-slate-800 mb-5">
-                <div className="w-9 h-9 rounded-lg bg-[#c8a96b]/20 text-[#c8a96b] flex items-center justify-center">
+            <div className="lg:col-span-5 cd-glass p-6">
+              <div className="flex items-center space-x-3 pb-4 border-b border-[#252F3D] mb-5">
+                <div className="w-9 h-9 rounded-lg bg-[#C8A96B]/20 text-[#C8A96B] flex items-center justify-center">
                   <Layers className="w-5 h-5" />
                 </div>
                 <div>
-                  <h2 className="font-dynasty text-base font-bold text-slate-100">
+                  <h2 className="font-dynasty text-lg font-semibold text-[#F4F3EF]">
                     Dispatch Universal Workload
                   </h2>
-                  <p className="text-xs text-slate-400">
-                    7 workload adapters with hybrid switching & idempotency keys.
+                  <p className="text-xs text-[#929CAB]">
+                    7 workload adapters with hybrid switching &amp; idempotency keys.
                   </p>
                 </div>
               </div>
@@ -1276,13 +1333,13 @@ export default function App() {
             </div>
 
             {/* Active & Historical Job Queue */}
-            <div className="lg:col-span-7 bg-[#080f1d] border border-slate-800 rounded-xl p-6 shadow-2xl flex flex-col">
-              <div className="flex items-center justify-between pb-4 border-b border-slate-800 mb-4">
+            <div className="lg:col-span-7 cd-glass p-6 flex flex-col">
+              <div className="flex items-center justify-between pb-4 border-b border-[#252F3D] mb-4">
                 <div>
-                  <h2 className="font-dynasty text-base font-bold text-slate-100">
+                  <h2 className="font-dynasty text-lg font-semibold text-[#F4F3EF]">
                     Persistent Job Registry
                   </h2>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-[#929CAB]">
                     Survives controller restarts. Select any job to inspect or recover.
                   </p>
                 </div>
@@ -1352,13 +1409,13 @@ export default function App() {
         {/* TAB 3: CHECKPOINT VAULT & TAMPER TESTING */}
         {activeTab === 'checkpoints' && (
           <div className="space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#252F3D]">
               <div>
-                <h2 className="font-dynasty text-base font-bold text-slate-100">
+                <h2 className="font-dynasty text-lg font-semibold text-[#F4F3EF]">
                   State Plane · External Checkpoint Vault
                 </h2>
-                <p className="text-xs text-slate-400">
-                  Atomic SHA-256 manifests with RNG, optimizer, latent, & partition states. Inject tampering to test rejection.
+                <p className="text-xs text-[#929CAB]">
+                  Atomic SHA-256 manifests with RNG, optimizer, latent, &amp; partition states. Inject tampering to test rejection.
                 </p>
               </div>
               <button
@@ -1367,17 +1424,17 @@ export default function App() {
                   setCheckpoints([]);
                   addLog('External checkpoint vault cleared.', 'info');
                 }}
-                className="px-3 py-1.5 rounded-lg bg-rose-950/40 border border-rose-800/40 text-rose-300 text-xs font-semibold hover:bg-rose-900/50"
+                className="px-3 py-1.5 rounded-[10px] bg-rose-950/40 border border-rose-800/40 text-rose-300 font-cd-nav text-xs font-semibold hover:bg-rose-900/50"
               >
                 Clear Vault
               </button>
             </div>
 
             {checkpoints.length === 0 ? (
-              <div className="bg-[#080f1d] border border-slate-800 rounded-xl p-12 text-center">
-                <ShieldCheck className="w-10 h-10 text-slate-600 mx-auto mb-2" />
-                <h3 className="text-sm font-semibold text-slate-300">No checkpoints stored</h3>
-                <p className="text-xs text-slate-500 mt-1 max-w-sm mx-auto">
+              <div className="cd-glass p-12 text-center">
+                <ShieldCheck className="w-10 h-10 text-[#929CAB] mx-auto mb-2" />
+                <h3 className="text-sm font-semibold text-[#D9E0E8]">No checkpoints stored</h3>
+                <p className="text-xs text-[#929CAB] mt-1 max-w-sm mx-auto">
                   Run the recovery demo or dispatch a workload to create atomic checkpoints.
                 </p>
               </div>
@@ -1386,10 +1443,10 @@ export default function App() {
                 {checkpoints.map((ckpt) => (
                   <div
                     key={ckpt.checkpoint_id}
-                    className={`bg-[#080f1d] border rounded-xl p-4 space-y-3 transition-all ${
+                    className={`cd-glass p-4 space-y-3 transition-all ${
                       ckpt.status === 'corrupted'
                         ? 'border-rose-700/70'
-                        : 'border-slate-800 hover:border-[#c8a96b]/40'
+                        : 'hover:border-[#C8A96B]/40'
                     }`}
                   >
                     <div className="flex items-center justify-between">
@@ -1453,11 +1510,11 @@ export default function App() {
         {/* TAB 4: PROVIDER FLEET, POLICY COMPLIANCE & ARCHITECTURE PRINCIPLES */}
         {activeTab === 'providers' && (
           <div className="space-y-6">
-            <div className="pb-3 border-b border-slate-800">
-              <h2 className="font-dynasty text-base font-bold text-slate-100">
-                Execution Plane · Provider Fleet, Quotas & Policy Compliance
+            <div className="pb-3 border-b border-[#252F3D]">
+              <h2 className="font-dynasty text-lg font-semibold text-[#F4F3EF]">
+                Execution Plane · Provider Fleet, Quotas &amp; Policy Compliance
               </h2>
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-[#929CAB]">
                 Real hardware compatibility matrix, quota enforcement, and free-tier terms compliance guard.
               </p>
             </div>
@@ -1472,7 +1529,7 @@ export default function App() {
                 return (
                   <div
                     key={adapter.name}
-                    className="bg-[#080f1d] border border-slate-800 rounded-xl p-5 space-y-4 flex flex-col justify-between"
+                    className="cd-glass p-5 space-y-4 flex flex-col justify-between"
                   >
                     <div className="space-y-4">
                       <div className="flex items-center justify-between gap-2">
@@ -1574,10 +1631,10 @@ export default function App() {
             </div>
 
             {/* 5 Non-Negotiable Engineering Principles */}
-            <div className="bg-[#080f1d] border border-[#c8a96b]/30 rounded-xl p-5 space-y-3">
+            <div className="cd-glass border-[#C8A96B]/30 p-5 space-y-3">
               <div className="flex items-center space-x-2">
-                <BookOpen className="w-4 h-4 text-[#c8a96b]" />
-                <h3 className="font-dynasty text-sm font-bold text-[#c8a96b]">
+                <BookOpen className="w-4 h-4 text-[#C8A96B]" />
+                <h3 className="font-dynasty text-base font-semibold text-[#C8A96B]">
                   Five Non-Negotiable Engineering Principles
                 </h3>
               </div>
@@ -1626,19 +1683,19 @@ export default function App() {
         {/* TAB 6: T01-T15 VERIFICATION SUITE */}
         {activeTab === 'tests' && (
           <div className="space-y-6">
-            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-slate-800">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#252F3D]">
               <div>
-                <h2 className="font-dynasty text-base font-bold text-slate-100">
-                  QA & Safety Verification Suite — T01 to T15 ({passedTests}/{testResults.length} Passing)
+                <h2 className="font-dynasty text-lg font-semibold text-[#F4F3EF]">
+                  QA &amp; Safety Verification Suite — T01 to T15 ({passedTests}/{testResults.length} Passing)
                 </h2>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-[#929CAB]">
                   Validates Colab/Kaggle crashes, checkpoint corruption, RAM loss boundaries, idempotency, fencing tokens, hybrid approval, and quotas.
                 </p>
               </div>
               <button
                 disabled={runningTests}
                 onClick={runTestSuite}
-                className="px-4 py-2 rounded-lg bg-[#c8a96b] hover:bg-[#e6cb8f] text-[#030509] font-bold text-xs uppercase tracking-wider transition-all shadow-lg shadow-[#c8a96b]/20 flex items-center gap-1.5"
+                className="px-4 py-2 rounded-[10px] bg-[#C8A96B] hover:bg-[#e6cb8f] text-[#030509] font-cd-nav font-semibold text-xs tracking-wide transition-all flex items-center gap-1.5"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${runningTests ? 'animate-spin' : ''}`} />
                 {runningTests ? 'Running...' : 'Re-run T01-T15'}
@@ -1649,7 +1706,7 @@ export default function App() {
               {testResults.map((t) => (
                 <div
                   key={t.id}
-                  className="bg-[#080f1d] border border-slate-800 rounded-xl p-4 flex items-start justify-between hover:border-slate-700 transition-all"
+                  className="cd-glass p-4 flex items-start justify-between hover:border-[#C8A96B]/40 transition-all"
                 >
                   <div className="space-y-1 pr-2">
                     <div className="flex items-center flex-wrap gap-2">
@@ -1679,52 +1736,54 @@ export default function App() {
             </div>
           </div>
         )}
+        {/* The Light Realm · Section 07 Contrast Band */}
+        <LightRealmManifesto onExploreVision={() => setActiveTab('blueprint')} />
       </main>
 
       {/* Checkpoint Payload Inspector Modal */}
       {inspectedCkpt && (
         <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#080f1d] border border-[#c8a96b]/40 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden dynasty-glow-gold">
-            <div className="p-4 border-b border-slate-800 flex items-center justify-between">
+          <div className="cd-glass border-[#C8A96B]/40 max-w-2xl w-full max-h-[85vh] flex flex-col overflow-hidden dynasty-glow-gold">
+            <div className="p-4 border-b border-[#252F3D] flex items-center justify-between">
               <div className="flex items-center space-x-2">
-                <ShieldCheck className="w-5 h-5 text-[#c8a96b]" />
-                <h3 className="font-mono font-bold text-sm text-white">
+                <ShieldCheck className="w-5 h-5 text-[#C8A96B]" />
+                <h3 className="font-mono font-bold text-sm text-[#F4F3EF]">
                   Checkpoint Inspector: {inspectedCkpt.manifest.checkpoint_id}
                 </h3>
               </div>
               <button
                 onClick={() => setInspectedCkpt(null)}
-                className="text-slate-400 hover:text-white p-1 rounded-lg"
+                className="text-[#929CAB] hover:text-[#F4F3EF] p-1 rounded-lg"
               >
                 ✕
               </button>
             </div>
 
             <div className="p-5 overflow-y-auto space-y-4 text-xs font-mono">
-              <div className="bg-slate-950 p-3 rounded-lg border border-slate-800 space-y-1 text-slate-300">
+              <div className="bg-[#030509] p-3 rounded-[10px] border border-[#252F3D] space-y-1 text-[#D9E0E8]">
                 <p>
-                  <span className="text-slate-500">Job ID:</span> {inspectedCkpt.manifest.job_id}
+                  <span className="text-[#929CAB]">Job ID:</span> {inspectedCkpt.manifest.job_id}
                 </p>
                 <p>
-                  <span className="text-slate-500">Global Step:</span> {inspectedCkpt.manifest.global_step}
+                  <span className="text-[#929CAB]">Global Step:</span> {inspectedCkpt.manifest.global_step}
                 </p>
                 <p>
-                  <span className="text-slate-500">Provider / Framework / Size:</span>{' '}
+                  <span className="text-[#929CAB]">Provider / Framework / Size:</span>{' '}
                   {inspectedCkpt.manifest.provider} / {inspectedCkpt.manifest.framework} / {inspectedCkpt.manifest.size_bytes}B
                 </p>
                 {inspectedCkpt.manifest.metadata?.environment && (
                   <p>
-                    <span className="text-slate-500">Environment Reconstruction:</span>{' '}
+                    <span className="text-[#929CAB]">Environment Reconstruction:</span>{' '}
                     Python {inspectedCkpt.manifest.metadata.environment.python} ·{' '}
                     {(inspectedCkpt.manifest.metadata.environment.packages || []).join(', ')}
                   </p>
                 )}
                 <p>
-                  <span className="text-slate-500">SHA-256 Digest:</span>{' '}
+                  <span className="text-[#929CAB]">SHA-256 Digest:</span>{' '}
                   <span className="text-emerald-400 break-all">{inspectedCkpt.manifest.integrity.hash}</span>
                 </p>
                 <p>
-                  <span className="text-slate-500">Status:</span>{' '}
+                  <span className="text-[#929CAB]">Status:</span>{' '}
                   <span
                     className={
                       inspectedCkpt.manifest.status === 'corrupted' ? 'text-rose-400' : 'text-emerald-400'
@@ -1736,19 +1795,19 @@ export default function App() {
               </div>
 
               <div>
-                <span className="text-slate-400 block mb-1 font-semibold uppercase">
+                <span className="text-[#AAB7C8] block mb-1 font-semibold uppercase">
                   Deserialized Portable State Payload:
                 </span>
-                <pre className="bg-slate-950 p-3 rounded-lg border border-slate-800 text-slate-200 overflow-x-auto text-[11px]">
+                <pre className="bg-[#030509] p-3 rounded-[10px] border border-[#252F3D] text-[#D9E0E8] overflow-x-auto text-[11px]">
                   {JSON.stringify(inspectedCkpt.state, null, 2)}
                 </pre>
               </div>
             </div>
 
-            <div className="p-4 border-t border-slate-800 flex justify-end">
+            <div className="p-4 border-t border-[#252F3D] flex justify-end">
               <button
                 onClick={() => setInspectedCkpt(null)}
-                className="px-4 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white"
+                className="px-4 py-1.5 rounded-[10px] bg-[#101827] border border-[#252F3D] hover:border-[#C8A96B] text-xs font-semibold text-[#F4F3EF]"
               >
                 Close
               </button>
@@ -1757,16 +1816,7 @@ export default function App() {
         </div>
       )}
 
-      <footer className="border-t border-slate-900 bg-[#080f1d]/60 py-4 mt-auto">
-        <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between text-[11px] text-slate-500">
-          <div>
-            Cloud Dynasty Intelligence · Universal Fault-Tolerant Compute Relay v1.0
-          </div>
-          <div className="flex items-center space-x-4 mt-2 sm:mt-0 font-mono">
-            <span>Beyond Boundaries. Beyond Time.</span>
-          </div>
-        </div>
-      </footer>
+      <DynastyFooter />
     </div>
   );
 }

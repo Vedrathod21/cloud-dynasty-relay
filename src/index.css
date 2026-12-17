@@ -2,62 +2,153 @@
 
 @layer base {
   :root {
-    --dynasty-black: #030509;
-    --dynasty-navy: #080f1d;
-    --dynasty-gold: #c8a96b;
-    --dynasty-gold-light: #e6cb8f;
-    --dynasty-blue: #315d91;
-    --dynasty-violet: #6550a0;
+    /* Core */
+    --cd-black: #030509;
+    --cd-midnight: #080F1D;
+    --cd-surface: #101827;
+
+    /* Typography */
+    --cd-ivory: #F4F3EF;
+    --cd-muted: #929CAB;
+    --cd-silver: #D9E0E8;
+
+    /* Accents */
+    --cd-platinum: #AAB7C8;
+    --cd-gold: #C8A96B;
+    --cd-blue: #315D91;
+    --cd-violet: #6550A0;
+
+    /* Borders */
+    --cd-border: #252F3D;
+
+    /* Fonts */
+    --cd-heading: "Cormorant Garamond", serif;
+    --cd-display: "Instrument Serif", serif;
+    --cd-body: "Manrope", sans-serif;
+    --cd-nav: "Space Grotesk", sans-serif;
+    --cd-label: "IBM Plex Mono", monospace;
+
+    /* Layout */
+    --cd-radius: 14px;
+    --cd-section-space: 120px;
+    --cd-container: 1440px;
+
+    /* Effects */
+    --cd-transition: 400ms ease;
+    --cd-shadow: 0 20px 60px #00000055;
   }
 
   body {
-    background-color: var(--dynasty-black);
-    color: #e2e8f0;
-    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: var(--cd-black);
+    color: var(--cd-ivory);
+    font-family: var(--cd-body);
+    -webkit-font-smoothing: antialiased;
   }
 
   h1, h2, h3, .font-dynasty {
-    font-family: 'Cinzel', serif;
+    font-family: var(--cd-heading);
+    letter-spacing: 0.01em;
+  }
+
+  .font-cd-display {
+    font-family: var(--cd-display);
+  }
+
+  .font-cd-nav {
+    font-family: var(--cd-nav);
   }
 
   code, pre, .font-mono {
-    font-family: 'JetBrains Mono', monospace;
+    font-family: var(--cd-label);
+    font-variant-numeric: tabular-nums;
   }
 }
 
-/* Custom scrollbars */
+/* Midnight Glass Surfaces & Celestial Depth */
+.cd-glass {
+  background: rgba(8, 15, 29, 0.86);
+  border: 1px solid var(--cd-border);
+  border-radius: var(--cd-radius);
+  box-shadow: var(--cd-shadow);
+  backdrop-filter: blur(14px);
+}
+
+.cd-surface-subtle {
+  background: rgba(16, 24, 39, 0.65);
+  border: 1px solid var(--cd-border);
+  border-radius: 12px;
+}
+
+.dynasty-glow-gold {
+  box-shadow: 0 0 28px -8px rgba(200, 169, 107, 0.22);
+}
+
+.celestial-bg {
+  background-image:
+    radial-gradient(circle at 50% -10%, rgba(101, 80, 160, 0.14) 0%, transparent 55%),
+    radial-gradient(circle at 95% 35%, rgba(49, 93, 145, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 5% 95%, rgba(200, 169, 107, 0.07) 0%, transparent 45%);
+}
+
+/* Metallic Light Sweep & Editorial Underline */
+.cd-btn-metallic {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(170, 183, 200, 0.4);
+  transition: border-color 200ms ease, transform 200ms ease, background-color 200ms ease;
+}
+
+.cd-btn-metallic:hover {
+  border-color: var(--cd-gold);
+}
+
+/* Custom Scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #080f1d;
+  background: #080F1D;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
+  background: #252F3D;
   border-radius: 3px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #c8a96b;
+  background: #C8A96B;
 }
 
-/* Ambient glows */
-.dynasty-glow-gold {
-  box-shadow: 0 0 25px -5px rgba(200, 169, 107, 0.25);
+/* Emblem subtle orbital motion */
+@keyframes cd-orbit {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
-.dynasty-glow-blue {
-  box-shadow: 0 0 25px -5px rgba(49, 93, 145, 0.3);
+.cd-emblem-orbit {
+  transform-origin: center;
+  animation: cd-orbit 36s linear infinite;
 }
 
-.dynasty-glow-violet {
-  box-shadow: 0 0 25px -5px rgba(101, 80, 160, 0.3);
+@media (prefers-reduced-motion: reduce) {
+  .cd-emblem-orbit {
+    animation: none;
+  }
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 
-/* Starfield / subtle celestial grid */
-.celestial-bg {
-  background-image: 
-    radial-gradient(circle at 50% 0%, rgba(101, 80, 160, 0.15) 0%, transparent 60%),
-    radial-gradient(circle at 100% 50%, rgba(49, 93, 145, 0.12) 0%, transparent 50%),
-    radial-gradient(circle at 0% 100%, rgba(200, 169, 107, 0.08) 0%, transparent 50%);
+@media print {
+  header, footer, nav, button {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #030509 !important;
+  }
 }
